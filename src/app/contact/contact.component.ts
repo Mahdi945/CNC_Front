@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-contact',
@@ -41,7 +42,7 @@ export class ContactComponent {
       console.log('Numéro de téléphone invalide.');
       return;
     }
-    this.http.post<any>('https://node-glqp.vercel.app/submitForm/ajout', formData)
+    this.http.post<any>(`${environment.apiUrl}/submitForm/ajout`, formData)
   
       .subscribe(
         (response) => {
