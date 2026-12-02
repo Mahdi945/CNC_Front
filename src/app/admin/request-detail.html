@@ -1,0 +1,136 @@
+<a routerLink="/admin" class="back"><app-icon name="arrow-left" />Toutes les demandes</a>
+
+@if (notFound()) {
+  <div class="panel empty"><app-icon name="inbox" /><strong>Demande introuvable</strong><span>Elle a peut-être été supprimée.</span></div>
+} @else if (req(); as r) {
+  <div class="head">
+    <div>
+      <div class="badges">
+        <span class="badge" [attr.data-s]="r.status"><app-icon [name]="STATUS[r.status].icon" />{{ STATUS[r.status].label }}</span>
+        <span class="badge" [attr.data-u]="r.urgency"><app-icon [name]="URGENCY[r.urgency].icon" />{{ URGENCY[r.urgency].label }}</span>
+      </div>
+      <h1 class="h2">{{ r.company }}</h1>
+      <p class="muted"><span class="mono">{{ r.trackingCode }}</span> · reçue le {{ fmtDate(r.createdAt) }} · {{ typeLabel(r.type) }}</p>
+    </div>
+    <div class="quick">
+      <a class="btn btn--primary" [href]="'tel:' + r.phone"><app-icon name="phone" />Appeler</a>
+      <a class="btn btn--whatsapp" [href]="waLink()" target="_blank" rel="noopener"><app-icon name="whatsapp" />WhatsApp</a>
+      <a class="btn" [href]="mailLink()"><app-icon name="mail" />E-mail</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <!-- Machine & problem -->
+      <section class="panel">
+        <h2 class="panel-title">Machine & problème</h2>
+        <dl class="facts">
+          <div><dt>Machine</dt><dd>{{ machineLabel(r.machineCategory) }}</dd></div>
+          <div><dt>Marque</dt><dd>{{ r.machineBrand || '—' }}</dd></div>
+          <div><dt>Modèle / réf.</dt><dd>{{ r.machineModel || '—' }}</dd></div>
+          <div><dt>Commande numérique</dt><dd>{{ r.controller || '—' }}</dd></div>
+          <div class="wide"><dt>Code alarme</dt><dd class="mono alarm">{{ r.errorCode || '—' }}</dd></div>
+        </dl>
+        @if (r.description) {
+          <h3 class="sub">Description</h3>
+          <p class="desc">{{ r.description }}</p>
+        }
+      </section>
+
+      <!-- Photos -->
+      @if (r.photos.length) {
+        <section class="panel">
+          <h2 class="panel-title">Photos <span class="muted">{{ r.photos.length }}</span></h2>
+          <div class="photos">
+            @for (p of r.photos; track p.fileId; let i = $index) {
+              <button type="button" class="ph" (click)="zoom.set(i)" [disabled]="!photoUrls()[i]">
+                @if (photoUrls()[i]) { <img [src]="photoUrls()[i]" [alt]="p.filename" /> } @else { <app-icon name="loader" class="spin" /> }
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- History -->
+      <section class="panel">
+        <h2 class="panel-title">Historique</h2>
+        <ol class="timeline">
+          @for (h of r.history.slice().reverse(); track $index) {
+            <li>
+              <span class="badge" [attr.data-s]="h.status"><app-icon [name]="STATUS[h.status].icon" />{{ STATUS[h.status].label }}</span>
+              <span class="muted when">{{ fmtDate(h.at) }}</span>
+              @if (h.note) { <p class="hnote">{{ h.note }}</p> }
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- Update status -->
+      <section class="panel update">
+        <h2 class="panel-title">Mettre à jour</h2>
+        <div class="status-grid" role="radiogroup" aria-label="Statut">
+          @for (s of STATUSES; track s) {
+            <button type="button" class="st" role="radio" [attr.aria-checked]="newStatus() === s" [class.on]="newStatus() === s" [attr.data-s]="s" (click)="newStatus.set(s)">
+              <app-icon [name]="STATUS[s].icon" />{{ STATUS[s].label }}
+            </button>
+          }
+        </div>
+        @if (newStatus() === 'scheduled' || scheduledAt()) {
+          <div class="field">
+            <label for="when">Date et heure de l’intervention</label>
+            <input id="when" class="input" type="datetime-local" [value]="scheduledAt()" (input)="scheduledAt.set(v($event))" />
+          </div>
+        }
+        <div class="field">
+          <label for="note">Message pour le client <span class="muted">(facultatif)</span></label>
+          <textarea id="note" class="input" rows="3" placeholder="ex. Je passe vendredi matin avec la carte de remplacement." [value]="note()" (input)="note.set(v($event))"></textarea>
+        </div>
+        <label class="check">
+          <input type="checkbox" [checked]="notify()" (change)="notify.set($any($event.target).checked)" />
+          <span>Prévenir le client par e-mail ({{ LANG_LABEL[r.language] }})</span>
+        </label>
+        <button class="btn btn--primary btn--block" type="button" (click)="save()" [disabled]="saving() || !changed()">
+          <app-icon [name]="saving() ? 'loader' : 'check'" [class.spin]="saving()" />Enregistrer
+        </button>
+        @if (saved()) { <p class="saved" role="status">{{ saved() }}</p> }
+      </section>
+
+      <!-- Customer -->
+      <section class="panel">
+        <h2 class="panel-title">Client</h2>
+        <dl class="facts one">
+          <div><dt>Société</dt><dd>{{ r.company }}</dd></div>
+          @if (r.contactName) { <div><dt>Contact</dt><dd>{{ r.contactName }}</dd></div> }
+          <div><dt>Téléphone</dt><dd><a [href]="'tel:' + r.phone" class="ltr">{{ r.phone }}</a></dd></div>
+          <div><dt>E-mail</dt><dd><a [href]="'mailto:' + r.email">{{ r.email }}</a></dd></div>
+          @if (r.city || r.address) { <div><dt>Adresse</dt><dd>{{ r.address }}{{ r.address && r.city ? ', ' : '' }}{{ r.city }}</dd></div> }
+          <div><dt>Préfère</dt><dd>{{ r.preferredContact === 'phone' ? 'Appel' : r.preferredContact === 'whatsapp' ? 'WhatsApp' : 'E-mail' }} · {{ LANG_LABEL[r.language] }}</dd></div>
+        </dl>
+      </section>
+
+      <!-- Private notes -->
+      <section class="panel">
+        <h2 class="panel-title">Notes privées <span class="muted small">{{ notesSaved() ? 'enregistrées' : 'non enregistrées…' }}</span></h2>
+        <textarea class="input" rows="5" placeholder="Pièces commandées, devis, observations… (visible uniquement par vous)"
+          [value]="notes()" (input)="notes.set(v($event)); notesSaved.set(false)" (blur)="saveNotes()"></textarea>
+      </section>
+
+      <button class="btn btn--ghost danger" type="button" (click)="remove()"><app-icon name="trash" />Supprimer la demande</button>
+    </div>
+  </div>
+
+  @if (zoom() !== null) {
+    <div class="zoom" (click)="zoom.set(null)" (keydown.escape)="zoom.set(null)" tabindex="-1">
+      <img [src]="photoUrls()[zoom()!]" alt="" (click)="$event.stopPropagation()" />
+      <button class="icon-btn z-close" type="button" (click)="zoom.set(null)" aria-label="Fermer"><app-icon name="x" /></button>
+      @if (photoUrls().length > 1) {
+        <button class="icon-btn z-prev" type="button" (click)="$event.stopPropagation(); zoomStep(-1)" aria-label="Précédente"><app-icon name="chevron-left" /></button>
+        <button class="icon-btn z-next" type="button" (click)="$event.stopPropagation(); zoomStep(1)" aria-label="Suivante"><app-icon name="chevron-right" /></button>
+      }
+    </div>
+  }
+} @else {
+  <div class="panel empty"><app-icon name="loader" class="spin" /></div>
+}

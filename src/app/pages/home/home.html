@@ -1,0 +1,187 @@
+<!-- ============ HERO ============ -->
+<section class="hero bg-grid">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">{{ t().hero.eyebrow }}</p>
+      <h1 class="h1">
+        <span class="line">{{ t().hero.title1 }}</span>
+        <span class="line gradient-text">{{ t().hero.title2 }}</span>
+      </h1>
+      <p class="lead">{{ t().hero.lead }}</p>
+      <div class="hero-actions">
+        <a [routerLink]="i18n.link('demande')" class="btn btn--primary btn--lg"><app-icon name="wrench" />{{ t().hero.primary }}</a>
+        <a [href]="'tel:' + site.phone" class="btn btn--lg"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
+      </div>
+      <ul class="badges">
+        @for (b of t().hero.badges; track b; let i = $index) {
+          <li class="chip"><app-icon [name]="badgeIcons[i]" />{{ b }}</li>
+        }
+      </ul>
+    </div>
+    <app-machine-viewer class="hero-3d" />
+  </div>
+  <a href="#stats" class="scroll-cue" [attr.aria-label]="t().hero.scroll"><span></span></a>
+</section>
+
+<!-- ============ STATS ============ -->
+<section id="stats" class="stats">
+  <div class="container stats-grid">
+    @for (s of t().stats; track s.label; let i = $index) {
+      <div class="stat" [appReveal]="i">
+        <strong><app-counter [to]="s.value" [suffix]="s.suffix" /></strong>
+        <span>{{ s.label }}</span>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-head" appReveal>
+      <p class="eyebrow">{{ t().servicesSection.eyebrow }}</p>
+      <h2 class="h2">{{ t().servicesSection.title }}</h2>
+      <p class="lead">{{ t().servicesSection.lead }}</p>
+    </div>
+
+    <div class="bento">
+      @for (s of services; track s.key; let i = $index) {
+        <a class="card card--hover service" [class.featured]="i === 0" appSpotlight [appReveal]="i % 3"
+          [routerLink]="i18n.link('services')" [fragment]="s.key">
+          @if (i === 0) {
+            <img class="service-bg" [src]="src(photo(s.image), 960)" alt="" loading="lazy" decoding="async" />
+          }
+          <span class="icon-tile"><app-icon [name]="s.icon" /></span>
+          <h3 class="h3">{{ t().services[s.key].title }}</h3>
+          <p class="muted">{{ t().services[s.key].short }}</p>
+          @if (i === 0) {
+            <ul class="points">
+              @for (pt of t().services[s.key].points; track pt) {
+                <li><app-icon name="check" />{{ pt }}</li>
+              }
+            </ul>
+          }
+          <span class="link-arrow">{{ t().common.learnMore }} <app-icon name="arrow-right" /></span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ============ MACHINES ============ -->
+<section class="section section--alt machines-section">
+  <div class="container">
+    <div class="section-head section-head--center" appReveal>
+      <p class="eyebrow">{{ t().machinesSection.eyebrow }}</p>
+      <h2 class="h2">{{ t().machinesSection.title }}</h2>
+      <p class="lead">{{ t().machinesSection.lead }}</p>
+    </div>
+    <ul class="machines" role="list">
+      @for (m of machines; track m.key; let i = $index) {
+        <li [appReveal]="i % 3">
+          <a class="card machine" appSpotlight [routerLink]="i18n.link('demande')" [queryParams]="{ machine: m.key }"
+            [attr.aria-label]="t().machinesSection.report + ' : ' + t().machines[m.key].name">
+            <span class="machine-icon"><app-icon [name]="m.icon" [stroke]="1.5" /></span>
+            <span class="machine-text">
+              <strong>{{ t().machines[m.key].name }}</strong>
+              <small>{{ t().machines[m.key].desc }}</small>
+            </span>
+            <app-icon name="arrow-right" class="go flip-rtl" />
+          </a>
+        </li>
+      }
+    </ul>
+    <p class="not-listed" appReveal>
+      <app-icon name="message" />
+      <span>{{ t().machinesSection.notListed }}</span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="section process-section">
+  <div class="container">
+    <div class="section-head section-head--center" appReveal>
+      <p class="eyebrow">{{ t().process.eyebrow }}</p>
+      <h2 class="h2">{{ t().process.title }}</h2>
+    </div>
+    <ol class="steps">
+      @for (step of t().process.steps; track step.title; let i = $index) {
+        <li class="step" [appReveal]="i">
+          <div class="step-num"><app-icon [name]="stepIcons[i]" /><span class="ltr">0{{ i + 1 }}</span></div>
+          <h3 class="h3">{{ step.title }}</h3>
+          <p class="muted">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- ============ WORK ============ -->
+<section class="section section--alt work-section">
+  <div class="container">
+    <div class="section-head work-head" appReveal>
+      <div>
+        <p class="eyebrow">{{ t().workSection.eyebrow }}</p>
+        <h2 class="h2">{{ t().workSection.title }}</h2>
+        <p class="lead">{{ t().workSection.lead }}</p>
+      </div>
+      <a [routerLink]="i18n.link('realisations')" class="link-arrow">{{ t().workSection.all }} <app-icon name="arrow-right" /></a>
+    </div>
+    <app-work-carousel [photos]="photos" />
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section about-section">
+  <div class="container about-grid">
+    <figure class="about-photo" appReveal>
+      <img [src]="src(workshop, 960)" [srcset]="srcset(workshop)" sizes="(max-width: 900px) 100vw, 560px"
+        [alt]="t().gallery.captions[workshop.name]" loading="lazy" decoding="async" />
+      <figcaption class="exp">
+        <strong class="ltr">{{ site.experienceYears }}+</strong>
+        <span>{{ t().common.years }}<br />CNC</span>
+      </figcaption>
+    </figure>
+    <div appReveal="1">
+      <p class="eyebrow">{{ t().about.eyebrow }}</p>
+      <h2 class="h2">{{ t().about.title }}</h2>
+      <p class="lead">{{ t().about.teaser }}</p>
+      <blockquote class="commitment">
+        <app-icon name="sparkles" />
+        <div>
+          <strong>{{ t().about.commitmentTitle }}</strong>
+          <p>{{ t().about.commitment }}</p>
+        </div>
+      </blockquote>
+      <ul class="values">
+        @for (v of t().about.values; track v.title; let i = $index) {
+          <li><span class="icon-tile"><app-icon [name]="valueIcons[i]" /></span><span><strong>{{ v.title }}</strong><small class="muted">{{ v.text }}</small></span></li>
+        }
+      </ul>
+      <a [routerLink]="i18n.link('a-propos')" class="btn">{{ t().about.more }} <app-icon name="arrow-right" class="flip-rtl" /></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section section--alt">
+  <div class="container faq-grid">
+    <div class="section-head" appReveal>
+      <p class="eyebrow">{{ t().faqSection.eyebrow }}</p>
+      <h2 class="h2">{{ t().faqSection.title }}</h2>
+    </div>
+    <div class="faq">
+      @for (f of t().faqSection.items; track f.q; let i = $index) {
+        <details class="card" [appReveal]="i % 3" [attr.open]="i === 0 ? '' : null">
+          <summary>{{ f.q }}<app-icon name="chevron-down" /></summary>
+          <p class="muted">{{ f.a }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+
+<app-cta-banner />
+<app-contact-section />

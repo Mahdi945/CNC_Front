@@ -1,27 +1,43 @@
-# Cncs
+# CNC Service — website (frontend)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.2.4.
+Website of **CNC Service / Mongi Bey**: repair, maintenance and programming of CNC and industrial machines in Tunisia.
+Angular 22, prerendered to static HTML in French, Arabic (RTL) and English, with light and dark themes, a 3D machine (three.js) and an admin area.
 
-## Development server
+The API lives in the sibling repo [CNC_Back](https://github.com/Mahdi945/CNC_Back).
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Run locally
 
-## Code scaffolding
+```bash
+npm install
+npm start            # http://localhost:4200, calls the API on http://localhost:3000
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Start the backend first (see CNC_Back/README.md). The admin area is at `/admin`.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm run build        # dist/cnc-service/browser + sitemap.xml + robots.txt
+npm run preview      # serve the build on http://localhost:4000
+```
 
-## Running unit tests
+Every public page is prerendered for `/fr`, `/ar` and `/en`, with its title, description, canonical, hreflang, Open Graph and JSON-LD.
+`/admin` is client-only and is served from `index.csr.html` (see `vercel.json`).
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Where to change things
 
-## Running end-to-end tests
+| What | File |
+|---|---|
+| Phone, e-mail, address, social links, site URL | `src/app/core/site.ts` |
+| Texts (one file per language) | `src/app/core/i18n/fr.ts`, `ar.ts`, `en.ts` |
+| Services, machine types, gallery photos | `src/app/core/content.ts` |
+| Photos (WebP, 480/960/1600 px wide) | `public/images/` |
+| Colours, fonts, buttons, cards | `src/styles.css` |
+| The 3D machine | `src/app/pages/home/machine-scene.ts` |
+| Backend URL | `src/environments/environment.ts` (production), `environment.development.ts` (local) |
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+When the site gets its own domain, change `url` in `site.ts` (used for canonical links, hreflang and the sitemap) and `SITE_URL` / `CORS_ORIGINS` in the backend.
 
-## Further help
+## Deploy (Vercel)
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Import the repo; `vercel.json` already sets the build command, output folder, `/` → `/fr` redirect and the `/admin` rewrite.

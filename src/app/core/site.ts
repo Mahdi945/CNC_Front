@@ -1,0 +1,44 @@
+/**
+ * Company information used everywhere on the site (header, footer, SEO, structured data).
+ * Change it here once and the whole website follows.
+ */
+export const SITE = {
+  /** Public address of the website, without trailing slash. Change it when you have your own domain. */
+  url: 'https://projet-murex-delta.vercel.app',
+  name: 'CNC Service',
+  owner: 'Mongi Bey',
+  phoneDisplay: '+216 98 209 018',
+  phone: '+21698209018',
+  whatsapp: '21698209018',
+  email: 'mongi.bey@gmail.com',
+  address: {
+    street: 'Bir El Bey',
+    locality: 'Hammam Lif',
+    region: 'Ben Arous',
+    country: 'TN',
+  },
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Bir+El+Bey+Hammam+Lif+Ben+Arous+Tunisie',
+  mapsEmbed: 'https://www.google.com/maps?q=Bir+El+Bey,+Hammam+Lif,+Ben+Arous,+Tunisie&z=13&output=embed',
+  social: {
+    linkedin: 'https://www.linkedin.com/in/cnc-tunisie-b411b5b9/',
+    facebook: 'https://www.facebook.com/maintenance.tn/',
+  },
+  experienceYears: 15,
+} as const;
+
+export const LANGS = ['fr', 'ar', 'en'] as const;
+export type Lang = (typeof LANGS)[number];
+export const DEFAULT_LANG: Lang = 'fr';
+
+export const isLang = (value: unknown): value is Lang => LANGS.includes(value as Lang);
+
+/** Public pages: route path (after /:lang) and the key of their SEO texts. Also used for the sitemap. */
+export const PAGES = [
+  { path: '', key: 'home' },
+  { path: 'services', key: 'services' },
+  { path: 'realisations', key: 'work' },
+  { path: 'a-propos', key: 'about' },
+  { path: 'demande', key: 'request' },
+  { path: 'suivi', key: 'track' },
+] as const;
+export type PageKey = (typeof PAGES)[number]['key'] | 'notFound';

@@ -1,0 +1,81 @@
+/* Shared styles of the admin pages (imported by each admin component) */
+.panel {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.badge {
+  --c: var(--electric);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  --icon-size: 14px;
+}
+
+.badge[data-s='new'] {
+  --c: var(--electric);
+}
+
+.badge[data-s='scheduled'],
+.badge[data-s='in_progress'] {
+  --c: var(--accent);
+}
+
+.badge[data-s='waiting_parts'] {
+  --c: var(--warning);
+}
+
+.badge[data-s='done'] {
+  --c: var(--success);
+}
+
+.badge[data-s='cancelled'] {
+  --c: var(--muted);
+}
+
+.badge[data-u='urgent'] {
+  --c: var(--warning);
+}
+
+.badge[data-u='stopped'] {
+  --c: var(--danger);
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  color: var(--muted);
+  text-align: center;
+  --icon-size: 40px;
+}

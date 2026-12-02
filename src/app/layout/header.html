@@ -1,0 +1,112 @@
+<a class="skip-link" href="#main">{{ t().nav.skip }}</a>
+<div class="progress" [style.transform]="'scaleX(' + progress() + ')'" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="container bar-inner">
+    <a [routerLink]="i18n.link()" class="brand" aria-label="CNC Service — {{ t().nav.home }}">
+      <app-logo />
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      @for (l of links; track l.key) {
+        <a
+          [routerLink]="i18n.link(l.path)"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: l.exact }"
+          class="nav-link"
+          >{{ t().nav[l.key] }}</a
+        >
+      }
+    </nav>
+
+    <div class="tools">
+      <div class="lang" [class.open]="langOpen()">
+        <button
+          class="icon-btn lang-btn"
+          type="button"
+          (click)="langOpen.set(!langOpen())"
+          [attr.aria-expanded]="langOpen()"
+          [attr.aria-label]="t().common.language"
+        >
+          <app-icon name="languages" />
+          <span>{{ t().meta.short }}</span>
+        </button>
+        @if (langOpen()) {
+          <ul class="lang-menu" role="menu">
+            @for (l of i18n.langs; track l) {
+              <li role="none">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  [attr.aria-checked]="l === i18n.lang()"
+                  [class.current]="l === i18n.lang()"
+                  [attr.lang]="l"
+                  (click)="setLang(l)"
+                >
+                  {{ i18n.dict(l).meta.name }}
+                  @if (l === i18n.lang()) {
+                    <app-icon name="check" />
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <button
+        class="icon-btn theme-btn"
+        type="button"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.theme() === 'dark' ? t().common.themeToLight : t().common.themeToDark"
+        [attr.title]="theme.theme() === 'dark' ? t().common.themeToLight : t().common.themeToDark"
+      >
+        <span class="theme-icons" [class.is-light]="theme.theme() === 'light'">
+          <app-icon name="sun" />
+          <app-icon name="moon" />
+        </span>
+      </button>
+
+      <a [routerLink]="i18n.link('demande')" class="btn btn--primary btn--sm cta">
+        <app-icon name="wrench" />
+        <span>{{ t().nav.cta }}</span>
+      </a>
+
+      <button
+        class="icon-btn burger"
+        type="button"
+        (click)="menuOpen.set(!menuOpen())"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-menu"
+        [attr.aria-label]="menuOpen() ? t().nav.close : t().nav.menu"
+      >
+        <app-icon [name]="menuOpen() ? 'x' : 'menu'" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile" [class.open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+  <nav class="mobile-nav" aria-label="Mobile">
+    @for (l of links; track l.key; let i = $index) {
+      <a
+        [routerLink]="i18n.link(l.path)"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: l.exact }"
+        [style.--i]="i"
+        >{{ t().nav[l.key] }}</a
+      >
+    }
+  </nav>
+  <div class="mobile-actions">
+    <a [routerLink]="i18n.link('demande')" class="btn btn--primary btn--lg btn--block">
+      <app-icon name="wrench" />{{ t().nav.cta }}
+    </a>
+    <div class="mobile-row">
+      <a [href]="'tel:' + site.phone" class="btn btn--block"><app-icon name="phone" />{{ t().common.call }}</a>
+      <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener" class="btn btn--whatsapp btn--block">
+        <app-icon name="whatsapp" />WhatsApp
+      </a>
+    </div>
+  </div>
+</div>

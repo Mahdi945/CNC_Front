@@ -1,0 +1,171 @@
+<div class="head">
+  <div>
+    <h1 class="h2">Bonjour 👋</h1>
+    <p class="muted cap">{{ today }}</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn--sm" type="button" (click)="load()"><app-icon name="refresh" [class.spin]="loading()" />Actualiser</button>
+    <button class="btn btn--sm" type="button" (click)="exportCsv()"><app-icon name="download" />Exporter (Excel)</button>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert" role="alert"><app-icon name="alert" /><span>Impossible de joindre le serveur. Vérifiez que le backend est démarré.</span></div>
+}
+
+<!-- ============ KPI tiles ============ -->
+<section class="tiles">
+  <div class="panel tile">
+    <span class="t-label"><app-icon name="inbox" />Demandes reçues</span>
+    <strong>{{ stats()?.total ?? '—' }}</strong>
+    <span class="muted">depuis le début</span>
+  </div>
+  <div class="panel tile">
+    <span class="t-label"><app-icon name="wrench" />À traiter</span>
+    <strong>{{ stats()?.open ?? '—' }}</strong>
+    <span class="muted">non terminées</span>
+  </div>
+  <div class="panel tile" [class.hot]="(stats()?.urgentOpen ?? 0) > 0">
+    <span class="t-label"><app-icon name="alert" />Urgentes en attente</span>
+    <strong>{{ stats()?.urgentOpen ?? '—' }}</strong>
+    <span class="muted">urgentes ou machine à l’arrêt</span>
+  </div>
+  <div class="panel tile">
+    <span class="t-label"><app-icon name="clock" />Délai moyen</span>
+    <strong>{{ hours(stats()?.avgResolutionHours ?? null) }}</strong>
+    <span class="muted">de la demande à la fin</span>
+  </div>
+</section>
+
+<!-- ============ Charts ============ -->
+<section class="charts">
+  <div class="panel">
+    <h2 class="panel-title">
+      Demandes par jour — 30 derniers jours
+      <span class="muted small">{{ chart().total }} au total</span>
+    </h2>
+    <div class="chart-wrap">
+      <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" class="chart" role="img" aria-label="Nombre de demandes reçues par jour sur les 30 derniers jours" (mouseleave)="hover.set(null)">
+        @for (t of chart().ticks; track t.v) {
+          <line [attr.x1]="PAD.l" [attr.x2]="W - PAD.r" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
+          <text [attr.x]="PAD.l - 8" [attr.y]="t.y + 4" class="axis" text-anchor="end">{{ t.v }}</text>
+        }
+        @for (b of chart().bars; track b.date; let i = $index) {
+          <!-- Rounded top, square bottom on the baseline -->
+          @if (b.h > 0) {
+            <path class="bar" [class.dim]="hover() !== null && hover() !== i" [attr.d]="b.path" />
+          }
+          @if (i % 5 === 0 || i === chart().bars.length - 1) {
+            <text [attr.x]="b.x + b.w / 2" [attr.y]="H - 6" class="axis" text-anchor="middle">{{ b.label }}</text>
+          }
+          <!-- Hit target: the whole column -->
+          <rect [attr.x]="b.slotX" [attr.y]="PAD.t" [attr.width]="b.slotW" [attr.height]="H - PAD.t - PAD.b" class="hit" (mouseenter)="hover.set(i)" />
+        }
+        <line [attr.x1]="PAD.l" [attr.x2]="W - PAD.r" [attr.y1]="chart().baseline" [attr.y2]="chart().baseline" class="base" />
+      </svg>
+      @if (hover() !== null) {
+        @let b = chart().bars[hover()!];
+        <div class="tooltip" [style.left.%]="((b.x + b.w / 2) / W) * 100" [style.top.%]="(b.y / H) * 100">
+          <span class="muted">{{ b.label }}</span>
+          <strong>{{ b.count }} demande{{ b.count > 1 ? 's' : '' }}</strong>
+        </div>
+      }
+    </div>
+    <table class="sr-only">
+      <caption>Demandes par jour</caption>
+      <tr><th>Date</th><th>Demandes</th></tr>
+      @for (b of chart().bars; track b.date) {
+        <tr><td>{{ b.label }}</td><td>{{ b.count }}</td></tr>
+      }
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Par type de machine</h2>
+    @if (stats()?.byMachine?.length) {
+      <ul class="hbars">
+        @for (m of stats()!.byMachine; track m.machine) {
+          <li>
+            <span class="hb-label">{{ machineLabel(m.machine) }}</span>
+            <span class="hb-track"><span class="hb-fill" [style.width.%]="(m.count / machineMax()) * 100"></span></span>
+            <strong class="hb-val">{{ m.count }}</strong>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty"><app-icon name="chart" /><span>Pas encore de données</span></div>
+    }
+  </div>
+</section>
+
+<!-- ============ Requests ============ -->
+<section class="panel list-panel">
+  <div class="tabs" role="tablist">
+    @for (s of ['open', '', ...STATUSES]; track s) {
+      <button type="button" role="tab" class="tab" [class.on]="(filters().status ?? '') === s" [attr.aria-selected]="(filters().status ?? '') === s" (click)="setFilter({ status: s })">
+        @if (s === 'open') { À traiter } @else if (s === '') { Toutes } @else { {{ statusLabel(s) }} }
+        <span class="n">{{ countFor(s) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="filters">
+    <div class="search">
+      <app-icon name="search" />
+      <input class="input" type="search" placeholder="Rechercher : société, code, téléphone, marque…" (input)="search(v($event))" />
+    </div>
+    <select class="select" (change)="setFilter({ urgency: v($event) })" aria-label="Urgence">
+      <option value="">Toutes urgences</option>
+      @for (u of ['normal', 'urgent', 'stopped']; track u) {
+        <option [value]="u">{{ URGENCY[u].label }}</option>
+      }
+    </select>
+    <select class="select" (change)="setFilter({ machine: v($event) })" aria-label="Machine">
+      <option value="">Toutes machines</option>
+      @for (m of machines; track m.key) {
+        <option [value]="m.key">{{ machineLabel(m.key) }}</option>
+      }
+    </select>
+  </div>
+
+  @if (page(); as p) {
+    @if (p.items.length) {
+      <div class="table">
+        <div class="tr th">
+          <span>Demande</span><span>Client</span><span>Machine</span><span>Urgence</span><span>Statut</span>
+        </div>
+        @for (r of p.items; track r._id) {
+          <a class="tr row" [routerLink]="['/admin/demandes', r._id]" [class.urgent]="r.urgency !== 'normal' && r.status !== 'done' && r.status !== 'cancelled'">
+            <span class="c-code">
+              <strong class="mono">{{ r.trackingCode }}</strong>
+              <small class="muted" [title]="fmtDate(r.createdAt)">{{ ago(r.createdAt) }}</small>
+            </span>
+            <span class="c-client">
+              <strong>{{ r.company }}</strong>
+              <small class="muted">{{ r.contactName || r.phone }}{{ r.city ? ' · ' + r.city : '' }}</small>
+            </span>
+            <span class="c-machine">
+              {{ machineLabel(r.machineCategory) }}
+              <small class="muted">{{ r.machineBrand }} {{ r.machineModel }}
+                @if (r.photos.length) { · <app-icon name="camera" /> {{ r.photos.length }} }
+              </small>
+            </span>
+            <span><span class="badge" [attr.data-u]="r.urgency"><app-icon [name]="URGENCY[r.urgency].icon" />{{ URGENCY[r.urgency].label }}</span></span>
+            <span><span class="badge" [attr.data-s]="r.status"><app-icon [name]="STATUS[r.status].icon" />{{ STATUS[r.status].label }}</span></span>
+          </a>
+        }
+      </div>
+      @if (p.pages > 1) {
+        <div class="pager">
+          <button class="btn btn--sm" type="button" [disabled]="p.page <= 1" (click)="setFilter({ page: p.page - 1 })"><app-icon name="chevron-left" />Précédent</button>
+          <span class="muted">Page {{ p.page }} / {{ p.pages }} · {{ p.total }} demandes</span>
+          <button class="btn btn--sm" type="button" [disabled]="p.page >= p.pages" (click)="setFilter({ page: p.page + 1 })">Suivant<app-icon name="chevron-right" /></button>
+        </div>
+      }
+    } @else {
+      <div class="empty"><app-icon name="inbox" /><strong>Aucune demande ici</strong><span>Les nouvelles demandes du site apparaîtront automatiquement.</span></div>
+    }
+  } @else if (loading()) {
+    <div class="empty"><app-icon name="loader" class="spin" /></div>
+  }
+</section>

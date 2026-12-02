@@ -1,0 +1,250 @@
+<header class="page-hero bg-grid">
+  <div class="container">
+    <p class="eyebrow">{{ t().nav.cta }}</p>
+    <h1 class="h1 title">{{ t().request.title }}</h1>
+    <p class="lead intro">{{ t().request.lead }}</p>
+  </div>
+</header>
+
+<section class="section form-section">
+  <div class="container layout">
+    <div id="request-form" class="form-col">
+      @if (result(); as code) {
+        <!-- ============ SUCCESS ============ -->
+        <div class="card success">
+          <div class="check"><app-icon name="check" [stroke]="2.5" /></div>
+          <h2 class="h2">{{ t().request.success.title }}</h2>
+          <p class="lead">{{ t().request.success.text }}</p>
+          <div class="code-box">
+            <small>{{ t().request.success.code }}</small>
+            <strong class="ltr">{{ code }}</strong>
+            <button type="button" class="btn btn--sm" (click)="copy(code)">
+              <app-icon [name]="copied() ? 'check' : 'copy'" />{{ copied() ? t().request.success.copied : t().request.success.copy }}
+            </button>
+          </div>
+          <p class="muted small">{{ t().request.success.email }}</p>
+          <div class="success-actions">
+            <a class="btn btn--primary" [routerLink]="i18n.link('suivi')" [queryParams]="{ code: code, contact: f.email() }">
+              <app-icon name="search" />{{ t().request.success.track }}
+            </a>
+            <button type="button" class="btn" (click)="reset()"><app-icon name="refresh" />{{ t().request.success.again }}</button>
+          </div>
+        </div>
+      } @else {
+        <!-- ============ STEPPER ============ -->
+        <ol class="stepper">
+          @for (label of t().request.steps; track label; let i = $index) {
+            <li [class.done]="i < step()" [class.current]="i === step()">
+              <button type="button" (click)="goTo(i)" [attr.aria-current]="i === step() ? 'step' : null">
+                <span class="dot">
+                  @if (i < step()) { <app-icon name="check" [stroke]="2.5" /> } @else { <span class="ltr">{{ i + 1 }}</span> }
+                </span>
+                <span class="label">{{ label }}</span>
+              </button>
+            </li>
+          }
+        </ol>
+        <p class="sr-only" aria-live="polite">{{ t().request.stepOf.replace('{n}', '' + (step() + 1)) }}</p>
+
+        <form class="card form" (submit)="$event.preventDefault(); step() === 2 ? submit() : next()" novalidate>
+          <!-- Honeypot (hidden from people, bots fill it) -->
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+            [value]="f.website()" (input)="f.website.set(value($event))" />
+
+          @switch (step()) {
+            @case (0) {
+              <div class="pane" [attr.data-step]="0">
+                <fieldset>
+                  <legend class="label">{{ t().request.typeLabel }}</legend>
+                  <div class="chips">
+                    @for (ty of types; track ty) {
+                      <label class="pick" [class.on]="f.type() === ty">
+                        <input type="radio" name="type" [value]="ty" [checked]="f.type() === ty" (change)="f.type.set(ty)" />
+                        {{ t().request.types[ty] }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend class="label">{{ t().request.machineLabel }}</legend>
+                  <div class="machine-grid" [attr.aria-invalid]="!!showError('machine')" [class.invalid]="!!showError('machine')" tabindex="-1">
+                    @for (m of machines; track m.key) {
+                      <label class="machine" [class.on]="f.machineCategory() === m.key">
+                        <input type="radio" name="machine" [value]="m.key" [checked]="f.machineCategory() === m.key" (change)="f.machineCategory.set(m.key)" />
+                        <app-icon [name]="m.icon" [stroke]="1.5" />
+                        <span>{{ t().machines[m.key].name }}</span>
+                        <span class="tick"><app-icon name="check" [stroke]="3" /></span>
+                      </label>
+                    }
+                  </div>
+                  @if (showError('machine'); as e) {
+                    <p class="field-error" role="alert">{{ t().request.errors[e] }}</p>
+                  }
+                </fieldset>
+
+                <div class="row3">
+                  <div class="field">
+                    <label for="brand">{{ t().request.brand }}</label>
+                    <input id="brand" class="input" [placeholder]="t().request.brandPh" [value]="f.machineBrand()" (input)="f.machineBrand.set(value($event))" maxlength="80" />
+                  </div>
+                  <div class="field">
+                    <label for="model">{{ t().request.model }}</label>
+                    <input id="model" class="input" [placeholder]="t().request.modelPh" [value]="f.machineModel()" (input)="f.machineModel.set(value($event))" maxlength="120" />
+                  </div>
+                  <div class="field">
+                    <label for="controller">{{ t().request.controller }}</label>
+                    <input id="controller" class="input" [placeholder]="t().request.controllerPh" [value]="f.controller()" (input)="f.controller.set(value($event))" maxlength="80" />
+                  </div>
+                </div>
+              </div>
+            }
+
+            @case (1) {
+              <div class="pane" [attr.data-step]="1">
+                <fieldset>
+                  <legend class="label">{{ t().request.urgencyLabel }}</legend>
+                  <div class="urgency">
+                    @for (u of urgencies; track u) {
+                      <label class="urg" [class.on]="f.urgency() === u" [attr.data-level]="u">
+                        <input type="radio" name="urgency" [value]="u" [checked]="f.urgency() === u" (change)="f.urgency.set(u)" />
+                        <span class="led"></span>
+                        <strong>{{ t().request.urgency[u].label }}</strong>
+                        <small>{{ t().request.urgency[u].hint }}</small>
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+
+                <div class="field">
+                  <label for="errorCode">{{ t().request.errorCode }}</label>
+                  <input id="errorCode" class="input mono" [placeholder]="t().request.errorCodePh" [value]="f.errorCode()" (input)="f.errorCode.set(value($event))" maxlength="120" />
+                </div>
+                <div class="field">
+                  <label for="description">{{ t().request.description }}</label>
+                  <textarea id="description" class="input" rows="5" [placeholder]="t().request.descriptionPh" [value]="f.description()" (input)="f.description.set(value($event))" maxlength="3000"></textarea>
+                </div>
+
+                <div class="field">
+                  <span class="label">{{ t().request.photos }}</span>
+                  <label class="drop" [class.dragging]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+                    <input type="file" accept="image/*" multiple (change)="addFiles($any($event.target).files); $any($event.target).value = ''" />
+                    <app-icon name="camera" />
+                    <strong>{{ t().request.addPhotos }}</strong>
+                    <small class="muted">{{ t().request.photosHint }}</small>
+                  </label>
+                  @if (photoError(); as e) {
+                    <p class="field-error" role="alert">{{ t().request.errors[e] }}</p>
+                  }
+                  @if (photos().length) {
+                    <ul class="thumbs">
+                      @for (p of photos(); track p.url; let i = $index) {
+                        <li>
+                          <img [src]="p.url" alt="" />
+                          <button type="button" class="remove" (click)="removePhoto(i)" [attr.aria-label]="t().request.removePhoto"><app-icon name="x" /></button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              </div>
+            }
+
+            @case (2) {
+              <div class="pane" [attr.data-step]="2">
+                <div class="row2">
+                  <div class="field">
+                    <label for="company">{{ t().request.company }}</label>
+                    <input id="company" class="input" autocomplete="organization" [class.invalid]="!!showError('company')" [attr.aria-invalid]="!!showError('company')"
+                      [value]="f.company()" (input)="f.company.set(value($event))" maxlength="120" />
+                    @if (showError('company'); as e) { <p class="field-error">{{ t().request.errors[e] }}</p> }
+                  </div>
+                  <div class="field">
+                    <label for="contactName">{{ t().request.contactName }} <span class="muted">({{ t().common.optional }})</span></label>
+                    <input id="contactName" class="input" autocomplete="name" [value]="f.contactName()" (input)="f.contactName.set(value($event))" maxlength="120" />
+                  </div>
+                  <div class="field">
+                    <label for="phone">{{ t().request.phone }}</label>
+                    <input id="phone" class="input ltr-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+216 …" dir="ltr"
+                      [class.invalid]="!!showError('phone')" [attr.aria-invalid]="!!showError('phone')" [value]="f.phone()" (input)="f.phone.set(value($event))" maxlength="25" />
+                    @if (showError('phone'); as e) { <p class="field-error">{{ t().request.errors[e] }}</p> }
+                  </div>
+                  <div class="field">
+                    <label for="email">{{ t().request.email }}</label>
+                    <input id="email" class="input ltr-input" type="email" autocomplete="email" dir="ltr"
+                      [class.invalid]="!!showError('email')" [attr.aria-invalid]="!!showError('email')" [value]="f.email()" (input)="f.email.set(value($event))" maxlength="120" />
+                    @if (showError('email'); as e) { <p class="field-error">{{ t().request.errors[e] }}</p> }
+                  </div>
+                  <div class="field">
+                    <label for="city">{{ t().request.city }}</label>
+                    <input id="city" class="input" autocomplete="address-level2" [value]="f.city()" (input)="f.city.set(value($event))" maxlength="80" />
+                  </div>
+                  <div class="field">
+                    <label for="address">{{ t().request.address }}</label>
+                    <input id="address" class="input" autocomplete="street-address" [value]="f.address()" (input)="f.address.set(value($event))" maxlength="200" />
+                  </div>
+                </div>
+
+                <fieldset>
+                  <legend class="label">{{ t().request.preferredLabel }}</legend>
+                  <div class="chips">
+                    @for (p of preferences; track p) {
+                      <label class="pick" [class.on]="f.preferredContact() === p">
+                        <input type="radio" name="preferred" [value]="p" [checked]="f.preferredContact() === p" (change)="f.preferredContact.set(p)" />
+                        <app-icon [name]="p === 'phone' ? 'phone' : p === 'whatsapp' ? 'whatsapp' : 'mail'" />{{ t().request.preferred[p] }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+
+                <p class="privacy muted"><app-icon name="lock" />{{ t().request.privacy }}</p>
+
+                @if (serverError(); as e) {
+                  <div class="alert" role="alert"><app-icon name="alert" /><span>{{ t().request.errors[e] }}</span></div>
+                }
+              </div>
+            }
+          }
+
+          <div class="nav">
+            @if (step() > 0) {
+              <button type="button" class="btn" (click)="back()" [disabled]="sending()"><app-icon name="arrow-left" class="flip-rtl" />{{ t().request.back }}</button>
+            }
+            <span class="spacer"></span>
+            @if (step() < 2) {
+              <button type="submit" class="btn btn--primary">{{ t().request.next }}<app-icon name="arrow-right" class="flip-rtl" /></button>
+            } @else {
+              <button type="submit" class="btn btn--primary btn--lg send" [disabled]="sending()">
+                @if (sending()) {
+                  <app-icon name="loader" class="spin" />{{ t().request.sending }}
+                  <span class="bar" [style.transform]="'scaleX(' + progress() + ')'"></span>
+                } @else {
+                  <app-icon name="zap" />{{ t().request.submit }}
+                }
+              </button>
+            }
+          </div>
+        </form>
+      }
+    </div>
+
+    <!-- ============ ASIDE ============ -->
+    <aside class="aside">
+      <div class="card urgent-card">
+        <span class="pulse-dot"></span>
+        <h2 class="h3">{{ t().request.aside.title }}</h2>
+        <p class="muted">{{ t().request.aside.text }}</p>
+        <a class="btn btn--primary btn--block" [href]="'tel:' + site.phone"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
+        <a class="btn btn--whatsapp btn--block" [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener"><app-icon name="whatsapp" />WhatsApp</a>
+      </div>
+      <div class="card tips">
+        <h2 class="h3">{{ t().request.aside.tipsTitle }}</h2>
+        <ul>
+          @for (tip of t().request.aside.tips; track tip; let i = $index) {
+            <li><app-icon [name]="i === 0 ? 'camera' : i === 1 ? 'clipboard' : 'clock'" />{{ tip }}</li>
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
