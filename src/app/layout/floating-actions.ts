@@ -28,7 +28,9 @@ import { Icon } from '../shared/icon';
     .fab { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
       box-shadow: 0 12px 30px -8px rgb(0 0 0 / .45); transition: transform .25s var(--ease); --icon-size: 28px; }
     .fab:hover { transform: scale(1.08); }
-    .wa { background: #25d366; color: #fff; animation: pulse-ring 2.2s infinite; }
+    .wa { background: #25d366; color: #fff; }
+    .wa::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #25d366; z-index: -1; opacity: 0; }
+    :host(.show) .wa::before { animation: pulse-ring 2.2s ease-out infinite; }
     .call { display: none; background: var(--accent); color: var(--on-accent); --icon-size: 24px; }
     .tip { position: absolute; inset-inline-end: calc(100% + 12px); padding: 8px 12px; border-radius: 10px; background: var(--surface);
       color: var(--text); border: 1px solid var(--border); font-size: .88rem; font-weight: 600; white-space: nowrap;

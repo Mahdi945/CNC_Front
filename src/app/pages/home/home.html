@@ -36,6 +36,8 @@
   </div>
 </section>
 
+<!-- Below the fold: pre-rendered HTML, made interactive section by section when the browser is idle (incremental hydration) -->
+@defer (on immediate; hydrate on idle) {
 <!-- ============ SERVICES (summary: details are on /services) ============ -->
 <section class="section" id="services">
   <div class="container">
@@ -107,7 +109,9 @@
     <p class="credits muted">{{ t().home.machinesCredits }}</p>
   </div>
 </section>
+}
 
+@defer (on immediate; hydrate on idle) {
 <!-- ============ PROCESS ============ -->
 <section class="section process-section">
   <div class="container">
@@ -141,7 +145,9 @@
     <app-work-carousel [photos]="photos" appReveal="1" revealFrom="end" />
   </div>
 </section>
+}
 
+@defer (on immediate; hydrate on idle) {
 <!-- ============ ABOUT (teaser: the full story is on /a-propos) ============ -->
 <section class="section about-section">
   <div class="container about-grid">
@@ -183,5 +189,9 @@
     </div>
   </div>
 </section>
+}
 
+@defer (on immediate; hydrate on idle) {
 <app-contact-section />
+}
+

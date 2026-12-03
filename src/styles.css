@@ -596,8 +596,7 @@ textarea.input {
 .reveal {
   transition:
     opacity 0.9s var(--ease) var(--reveal-delay, 0ms),
-    transform 0.9s var(--ease) var(--reveal-delay, 0ms),
-    filter 0.9s var(--ease) var(--reveal-delay, 0ms);
+    transform 0.9s var(--ease) var(--reveal-delay, 0ms);
 }
 
 .reveal--hidden {
@@ -626,9 +625,9 @@ textarea.input {
   transform: scale(0.9);
 }
 
+/* "blur" = soft rise with a slight zoom (no CSS filter: it is expensive to animate) */
 .reveal--hidden[data-reveal='blur'] {
-  filter: blur(10px);
-  transform: translateY(16px);
+  transform: translateY(20px) scale(0.97);
 }
 
 /* ---------- Animations ---------- */
@@ -642,12 +641,15 @@ textarea.input {
   animation: spin 0.9s linear infinite;
 }
 
+/* Expanding ring: animate a pseudo-element's transform/opacity (composited, no repaint) */
 @keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgb(37 211 102 / 0.55);
+  from {
+    transform: scale(1);
+    opacity: 0.55;
   }
-  100% {
-    box-shadow: 0 0 0 18px rgb(37 211 102 / 0);
+  to {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
 

@@ -19,7 +19,6 @@
   background:
     radial-gradient(circle at 40% 40%, var(--glow), transparent 55%),
     radial-gradient(circle at 70% 70%, var(--electric-soft), transparent 55%);
-  filter: blur(10px);
   pointer-events: none;
 }
 
@@ -408,24 +407,40 @@
 }
 
 /* Animated "current" running along the line */
-.steps::before {
+/* The line, and a pulse of "current" running along it (moved with transform: no repaint) */
+.steps::before,
+.steps::after {
   content: '';
   position: absolute;
   top: 31px;
-  inset-inline: 12% 12%;
   height: 2px;
-  background:
-    linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 30% 100% no-repeat,
-    var(--border-strong);
+}
+
+.steps::before {
+  inset-inline: 12% 12%;
+  background: var(--border-strong);
+}
+
+.steps::after {
+  left: 12%;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
   animation: current 3.5s linear infinite;
+  will-change: transform;
 }
 
 @keyframes current {
   from {
-    background-position: -40% 0, 0 0;
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
   }
   to {
-    background-position: 140% 0, 0 0;
+    transform: translateX(300%);
+    opacity: 0;
   }
 }
 
@@ -626,7 +641,8 @@ details[open] {
     row-gap: 48px;
   }
 
-  .steps::before {
+  .steps::before,
+  .steps::after {
     display: none;
   }
 }
@@ -711,4 +727,11 @@ details[open] {
   .about-photo::before {
     inset: 14px -10px -14px 14px;
   }
+}
+
+/* Sections below the fold are not laid out or painted until they come near the screen
+   (much less work at load; "auto" remembers their real height once seen) */
+.section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }

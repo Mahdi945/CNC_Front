@@ -13,6 +13,8 @@ export type SceneTheme = 'dark' | 'light';
 export interface SceneOptions {
   theme: SceneTheme;
   reducedMotion: boolean;
+  /** "low" for phones and small computers: fewer pixels, cheaper shadows, fewer sparks, 30 fps */
+  quality?: 'high' | 'low';
   onReady?: () => void;
 }
 
@@ -114,17 +116,26 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   const track = <T extends { dispose(): void }>(d: T) => (disposables.push(d), d);
 
   // ---------- Renderer, scene, camera ----------
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const low = options.quality === 'low';
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: low ? 'default' : 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // Checking each shader for errors forces the page to wait for the GPU compiler (frozen frames): skip it
+  renderer.debug.checkShaderErrors = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // (PCFSoft is deprecated: three switches it to PCF on the first frame and recompiles every shader)
+  // Shadows are refreshed every other frame (every third on "low"): the machine moves slowly
+  renderer.shadowMap.autoUpdate = false;
+  const shadowEvery = low ? 3 : 2;
+  let frameCount = 0;
 
   const scene = new THREE.Scene();
-  const pmrem = track(new THREE.PMREMGenerator(renderer));
-  const envTexture = track(pmrem.fromScene(new RoomEnvironment(), 0.04).texture);
-  scene.environment = envTexture;
+  // Reflections of a soft studio. Generated in its own task at the end (it is the heaviest GPU step)
+  const addEnvironment = () => {
+    const pmrem = track(new THREE.PMREMGenerator(renderer));
+    scene.environment = track(pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: low ? 32 : 64 }).texture);
+  };
   scene.environmentIntensity = 0.75;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -143,7 +154,7 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
     alu: track(new THREE.MeshStandardMaterial({ color: 0xc8ced6, metalness: 0.88, roughness: 0.34 })),
   };
   const box = (w: number, h: number, d: number, m: THREE.Material, r = 0.05) => {
-    const mesh = new THREE.Mesh(track(new RoundedBoxGeometry(w, h, d, 3, r)), m);
+    const mesh = new THREE.Mesh(track(new RoundedBoxGeometry(w, h, d, low ? 2 : 3, r)), m);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
@@ -347,7 +358,7 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
 
   // ---------- Sparks ----------
   const glowTex = track(glowTexture());
-  const MAX = 420;
+  const MAX = low ? 160 : 420;
   const sparkPos = new Float32Array(MAX * 3).fill(-100);
   const sparkCol = new Float32Array(MAX * 3);
   const sparkVel = new Float32Array(MAX * 3);
@@ -418,7 +429,7 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   const key = new THREE.DirectionalLight(0xffffff, 2.3);
   key.position.set(5, 10, 6);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(low ? 512 : 1024, low ? 512 : 1024);
   key.shadow.camera.left = -5;
   key.shadow.camera.right = 5;
   key.shadow.camera.top = 5;
@@ -522,7 +533,7 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
 
     // Sparks, glow and light at the cutting point
     const contact = new THREE.Vector3(tip.x, BLOCK_TOP, tip.z);
-    if (cutting) emit(contact, Math.random() < 0.5 ? 3 : 2);
+    if (cutting) emit(contact, low ? (Math.random() < 0.5 ? 2 : 1) : Math.random() < 0.5 ? 3 : 2);
     updateSparks(dt);
     const flicker = cutting ? 0.75 + Math.random() * 0.5 : 0;
     tipGlow.position.copy(contact);
@@ -592,11 +603,16 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   const ro = new ResizeObserver(resize);
   ro.observe(canvas.parentElement ?? canvas);
 
-  const render = () => renderer.render(scene, camera);
+  const render = () => {
+    if (frameCount++ % shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+  };
   let last = performance.now();
   let ready = false;
+  const minFrameMs = low ? 1000 / 30 - 2 : 0;
   const frame = () => {
     const now = performance.now();
+    if (now - last < minFrameMs) return; // 30 fps cap on "low"
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     step(dt);
@@ -610,8 +626,9 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   };
 
   let visible = true;
+  let compiled = false; // the loop waits for the shaders, compiled in the background
   const updateLoop = () => {
-    const run = visible && !document.hidden && !options.reducedMotion;
+    const run = compiled && visible && !document.hidden && !options.reducedMotion;
     if (run) last = performance.now();
     renderer.setAnimationLoop(run ? frame : null);
   };
@@ -632,6 +649,8 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
     if (options.reducedMotion) render();
   };
 
+  let disposed = false;
+  if (options.reducedMotion) addEnvironment(); // a single still frame: everything at once
   resize();
   applyTheme(options.theme);
   if (options.reducedMotion) {
@@ -639,12 +658,24 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
     render();
     options.onReady?.();
   } else {
-    updateLoop();
+    // The heavy GPU steps run in separate tasks, so the page never freezes for long:
+    // environment, then shaders compiled in the background, then the first frame
+    const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve));
+    nextTask()
+      .then(() => !disposed && addEnvironment())
+      .then(nextTask)
+      .then(() => (disposed ? undefined : renderer.compileAsync(scene, camera)))
+      .catch(() => undefined)
+      .then(() => {
+        compiled = true;
+        if (!disposed) updateLoop();
+      });
   }
 
   return {
     setTheme: applyTheme,
     dispose() {
+      disposed = true;
       renderer.setAnimationLoop(null);
       ro.disconnect();
       io.disconnect();

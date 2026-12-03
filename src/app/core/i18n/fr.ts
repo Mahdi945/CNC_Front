@@ -37,6 +37,7 @@ export const fr = {
     secondary: 'Appeler maintenant',
     badges: ['Plus de 15 ans d’expérience', 'Électrique, électronique & logiciel', 'Intervention sur site'],
     sceneHint: 'Faites glisser pour tourner la machine',
+    play3d: 'Voir la machine en 3D animée',
     sceneLabel: 'Animation 3D : une broche CNC grave le mot CNC dans un bloc d’aluminium.',
     scroll: 'Découvrir',
   },

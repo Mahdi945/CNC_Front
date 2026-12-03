@@ -38,6 +38,7 @@ export const en: Dict = {
     secondary: 'Call now',
     badges: ['15+ years of experience', 'Electrical, electronics & software', 'On-site service'],
     sceneHint: 'Drag to rotate the machine',
+    play3d: 'See the machine in animated 3D',
     sceneLabel: '3D animation: a CNC spindle engraves the word CNC into an aluminium block.',
     scroll: 'Discover',
   },
