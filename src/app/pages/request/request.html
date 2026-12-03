@@ -155,35 +155,32 @@
                 <div class="row2">
                   <div class="field">
                     <label for="company">{{ t().request.company }}</label>
-                    <input id="company" class="input" autocomplete="organization" [class.invalid]="!!showError('company')" [attr.aria-invalid]="!!showError('company')"
+                    <input id="company" class="input" autocomplete="organization" [placeholder]="t().request.companyPh" [class.invalid]="!!showError('company')" [attr.aria-invalid]="!!showError('company')"
                       [value]="f.company()" (input)="f.company.set(value($event))" maxlength="120" />
                     @if (showError('company'); as e) { <p class="field-error">{{ t().request.errors[e] }}</p> }
                   </div>
                   <div class="field">
                     <label for="contactName">{{ t().request.contactName }} <span class="muted">({{ t().common.optional }})</span></label>
-                    <input id="contactName" class="input" autocomplete="name" [value]="f.contactName()" (input)="f.contactName.set(value($event))" maxlength="120" />
+                    <input id="contactName" class="input" autocomplete="name" [placeholder]="t().request.contactNamePh" [value]="f.contactName()" (input)="f.contactName.set(value($event))" maxlength="120" />
                   </div>
                   <div class="field">
                     <label for="phone">{{ t().request.phone }}</label>
-                    <input id="phone" class="input ltr-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+216 …" dir="ltr"
+                    <input id="phone" class="input ltr-input" type="tel" autocomplete="tel" inputmode="tel" [placeholder]="t().request.phonePh" dir="ltr"
                       [class.invalid]="!!showError('phone')" [attr.aria-invalid]="!!showError('phone')" [value]="f.phone()" (input)="f.phone.set(value($event))" maxlength="25" />
                     @if (showError('phone'); as e) { <p class="field-error">{{ t().request.errors[e] }}</p> }
                   </div>
                   <div class="field">
                     <label for="email">{{ t().request.email }}</label>
-                    <input id="email" class="input ltr-input" type="email" autocomplete="email" dir="ltr"
+                    <input id="email" class="input ltr-input" type="email" autocomplete="email" dir="ltr" [placeholder]="t().request.emailPh"
                       [class.invalid]="!!showError('email')" [attr.aria-invalid]="!!showError('email')" [value]="f.email()" (input)="f.email.set(value($event))" maxlength="120" />
                     @if (showError('email'); as e) { <p class="field-error">{{ t().request.errors[e] }}</p> }
                   </div>
-                  <div class="field">
-                    <label for="city">{{ t().request.city }}</label>
-                    <input id="city" class="input" autocomplete="address-level2" [value]="f.city()" (input)="f.city.set(value($event))" maxlength="80" />
-                  </div>
-                  <div class="field">
-                    <label for="address">{{ t().request.address }}</label>
-                    <input id="address" class="input" autocomplete="street-address" [value]="f.address()" (input)="f.address.set(value($event))" maxlength="200" />
-                  </div>
                 </div>
+
+                <!-- Place of the job: required, a pin confirmed on the map -->
+                <app-place-picker
+                  [(city)]="f.city" [(address)]="f.address" [(mapsLink)]="f.mapsLink"
+                  [(place)]="place" [(confirmed)]="placeConfirmed" [errors]="placeErrors()" />
 
                 <fieldset>
                   <legend class="label">{{ t().request.preferredLabel }}</legend>

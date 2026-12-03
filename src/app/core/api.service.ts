@@ -36,4 +36,26 @@ export class Api {
   track(code: string, contact: string): Observable<PublicRequest> {
     return this.http.post<PublicRequest>(`${this.base}/api/requests/track`, { code, contact });
   }
+
+  /** The point behind a Google Maps link; the server follows short links (maps.app.goo.gl) for us. */
+  resolveLink(link: string): Observable<{ lat: number; lng: number }> {
+    return this.http.post<{ lat: number; lng: number }>(`${this.base}/api/requests/resolve-link`, { link });
+  }
+
+  /**
+   * Finds a place in Tunisia with OpenStreetMap's Nominatim. Its rules: at most one search per second and
+   * no search-as-you-type, so it is only called when the customer asks (button) or leaves the city field.
+   */
+  geocode(query: string, lang: string, settlement = false): Observable<GeocodeResult[]> {
+    const params: Record<string, string> = { q: query, format: 'jsonv2', countrycodes: 'tn', limit: '1', 'accept-language': lang };
+    if (settlement) params['featureType'] = 'settlement';
+    return this.http.get<GeocodeResult[]>('https://nominatim.openstreetmap.org/search', { params });
+  }
+}
+
+export interface GeocodeResult {
+  lat: string;
+  lon: string;
+  display_name: string;
+  addresstype?: string;
 }

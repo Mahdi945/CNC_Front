@@ -10,10 +10,11 @@ import { Counter } from '../../shared/counter';
 import { WorkCarousel } from '../../shared/work-carousel';
 import { ContactSection } from '../../shared/contact-section';
 import { MachineViewer } from './machine-viewer';
+import { ContactMenu } from '../../shared/contact-menu';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon, Reveal, Spotlight, Counter, WorkCarousel, ContactSection, MachineViewer],
+  imports: [RouterLink, Icon, Reveal, Spotlight, Counter, WorkCarousel, ContactSection, MachineViewer, ContactMenu],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

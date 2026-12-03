@@ -1,0 +1,221 @@
+/* Not scoped (Leaflet builds its own elements): every rule starts with app-place-picker */
+
+app-place-picker {
+  display: block;
+  min-width: 0;
+}
+
+app-place-picker .pp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+app-place-picker .pp-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  float: left; /* keeps the legend inside the padded box */
+  width: 100%;
+  padding: 0;
+  --icon-size: 18px;
+}
+
+app-place-picker .pp-legend app-icon {
+  color: var(--accent);
+}
+
+app-place-picker .pp-intro {
+  margin: 0;
+}
+
+app-place-picker .pp-small {
+  font-size: 0.9rem;
+}
+
+app-place-picker .pp-ltr {
+  text-align: left;
+}
+
+app-place-picker .pp-row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+app-place-picker .pp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Map */
+app-place-picker .pp-map-box {
+  position: relative;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  outline: none;
+}
+
+app-place-picker .pp-map-box.invalid {
+  border-color: var(--danger);
+}
+
+app-place-picker .pp-map {
+  height: 360px;
+  background: var(--surface-3);
+  cursor: crosshair;
+}
+
+app-place-picker .pp-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  --icon-size: 28px;
+}
+
+app-place-picker .pp-center {
+  position: absolute;
+  z-index: 1000;
+  bottom: 28px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2937;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+  --icon-size: 16px;
+}
+
+app-place-picker .pp-center:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+app-place-picker .pp-pin {
+  background: none;
+  border: 0;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35));
+}
+
+[data-theme='dark'] app-place-picker .leaflet-tile-pane {
+  filter: invert(0.9) hue-rotate(180deg) saturate(0.6) brightness(1.1);
+}
+
+app-place-picker .leaflet-container {
+  font: inherit;
+}
+
+/* Messages and confirmation */
+app-place-picker .pp-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+}
+
+app-place-picker .pp-msg[data-tone='ok'] {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+}
+
+app-place-picker .pp-msg[data-tone='warn'] {
+  background: color-mix(in srgb, var(--warning) 18%, transparent);
+}
+
+app-place-picker .pp-msg[data-tone='error'] {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+}
+
+app-place-picker .pp-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+app-place-picker .pp-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+app-place-picker .pp-done {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+  --icon-size: 20px;
+}
+
+app-place-picker .pp-done strong {
+  color: var(--text);
+}
+
+app-place-picker .pp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+  --icon-size: 14px;
+}
+
+app-place-picker .pp-link:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  app-place-picker .pp {
+    padding: 14px;
+  }
+
+  app-place-picker .pp-row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  app-place-picker .pp-map {
+    height: 320px;
+  }
+
+  app-place-picker .pp-tools .btn {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+}
+
+app-place-picker .pp-coords {
+  margin-inline-start: 10px;
+}

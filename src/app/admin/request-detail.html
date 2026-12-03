@@ -16,6 +16,7 @@
       <a class="btn btn--primary" [href]="'tel:' + r.phone"><app-icon name="phone" />Appeler</a>
       <a class="btn btn--whatsapp" [href]="waLink()" target="_blank" rel="noopener"><app-icon name="whatsapp" />WhatsApp</a>
       <a class="btn" [href]="mailLink()"><app-icon name="mail" />E-mail</a>
+      @if (place()?.directions; as d) { <a class="btn" [href]="d" target="_blank" rel="noopener"><app-icon name="navigation" />Itinéraire</a> }
     </div>
   </div>
 
@@ -36,6 +37,32 @@
           <p class="desc">{{ r.description }}</p>
         }
       </section>
+
+      <!-- Place of the job -->
+      @if (place(); as pl) {
+        <section class="panel place">
+          <h2 class="panel-title">Lieu d’intervention
+            <span class="sure" [attr.data-k]="pl.kind">{{ pl.kind === 'exact' ? 'exact' : pl.kind === 'none' ? 'inconnu' : 'à vérifier' }}</span>
+          </h2>
+          @if (pl.address) { <p class="addr"><app-icon name="map-pin" />{{ pl.address }}</p> }
+          <p class="muted small">{{ pl.note }}</p>
+          @if (mapSrc(); as src) {
+            <div class="map-box">
+              <iframe [src]="src" title="Carte du lieu d’intervention" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+              <div class="map-mode" role="group" aria-label="Type de carte">
+                <button type="button" [class.on]="!satellite()" [attr.aria-pressed]="!satellite()" (click)="satellite.set(false)">Plan</button>
+                <button type="button" [class.on]="satellite()" [attr.aria-pressed]="satellite()" (click)="satellite.set(true)">Satellite</button>
+              </div>
+            </div>
+          }
+          <div class="place-actions">
+            @if (pl.directions) { <a class="btn btn--primary" [href]="pl.directions" target="_blank" rel="noopener"><app-icon name="navigation" />Itinéraire</a> }
+            @if (pl.open) { <a class="btn" [href]="pl.open" target="_blank" rel="noopener"><app-icon name="external" />Ouvrir dans Google Maps</a> }
+            @if (pl.link) { <a class="btn" [href]="pl.link" target="_blank" rel="noopener"><app-icon name="map-pin" />Lien envoyé par le client</a> }
+          </div>
+          @if (pl.coords) { <p class="muted small extra">Coordonnées GPS : <span class="mono">{{ pl.coords }}</span></p> }
+        </section>
+      }
 
       <!-- Photos -->
       @if (r.photos.length) {

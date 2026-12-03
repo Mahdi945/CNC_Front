@@ -24,6 +24,10 @@ export interface AdminRequest {
   email: string;
   city: string;
   address: string;
+  /** The point the customer confirmed on the map, and how they found it (accuracy in metres, GPS only) */
+  place?: { lat: number; lng: number; source: 'gps' | 'link' | 'search' | 'pin'; accuracy: number | null } | null;
+  /** Google Maps link (or "lat, lng") given by the customer */
+  mapsLink?: string;
   preferredContact: 'phone' | 'whatsapp' | 'email';
   language: 'fr' | 'ar' | 'en';
   status: RequestStatus;

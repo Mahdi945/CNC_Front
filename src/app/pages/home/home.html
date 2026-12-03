@@ -11,7 +11,7 @@
       <p class="lead">{{ t().hero.lead }}</p>
       <div class="hero-actions">
         <a [routerLink]="i18n.link('demande')" class="btn btn--primary btn--lg"><app-icon name="wrench" />{{ t().hero.primary }}</a>
-        <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener" class="btn btn--lg btn-wa"><app-icon name="whatsapp" />{{ t().cta.whatsapp }}</a>
+        <app-contact-menu />
       </div>
       <ul class="badges">
         @for (b of t().hero.badges; track b; let i = $index) {

@@ -8,12 +8,14 @@ import { MACHINES, MachineKey } from '../../core/content';
 import type { Dict } from '../../core/i18n/fr';
 import { Icon } from '../../shared/icon';
 import { shrinkPhoto } from '../../shared/shrink-photo';
+import { isLocationText } from '../../shared/geo';
+import { Place, PlacePicker } from './place-picker';
 
 type RequestType = keyof Dict['request']['types'];
 type Urgency = keyof Dict['request']['urgency'];
 type Preferred = keyof Dict['request']['preferred'];
 type ErrorKey = keyof Dict['request']['errors'];
-type Field = 'machine' | 'company' | 'phone' | 'email';
+type Field = 'machine' | 'company' | 'phone' | 'email' | 'city' | 'address' | 'mapsLink' | 'place';
 
 interface PhotoItem {
   file: File;
@@ -27,14 +29,17 @@ const MAX_INPUT = 40 * 1024 * 1024;
 const MAX_SIZE = 4 * 1024 * 1024;
 const MAX_TOTAL = 4 * 1024 * 1024;
 /** Backend field name -> form field */
-const SERVER_FIELDS: Record<string, Field> = { machineCategory: 'machine', company: 'company', phone: 'phone', email: 'email' };
+const SERVER_FIELDS: Record<string, Field> = {
+  machineCategory: 'machine', company: 'company', phone: 'phone', email: 'email',
+  city: 'city', address: 'address', mapsLink: 'mapsLink', lat: 'place', lng: 'place', placeSource: 'place',
+};
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RX = /^\+?[0-9 ().-]{8,25}$/;
 
 @Component({
   selector: 'app-request-page',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, PlacePicker],
   templateUrl: './request.html',
   styleUrl: './request.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +75,7 @@ export class RequestPage implements OnDestroy {
     email: signal(''),
     city: signal(''),
     address: signal(''),
+    mapsLink: signal(''),
     preferredContact: signal<Preferred>('phone'),
     website: signal(''), // honeypot
   };
@@ -87,6 +93,10 @@ export class RequestPage implements OnDestroy {
   protected readonly result = signal<string | null>(null);
   protected readonly copied = signal(false);
 
+  // ---------- Place of the job (required: a pin confirmed on the map) ----------
+  protected readonly place = signal<Place | null>(null);
+  protected readonly placeConfirmed = signal(false);
+
   protected readonly errors = computed(() => {
     const e: Partial<Record<Field, ErrorKey>> = {};
     const value: Record<Field, string> = {
@@ -94,17 +104,35 @@ export class RequestPage implements OnDestroy {
       company: this.f.company().trim(),
       phone: this.f.phone().trim(),
       email: this.f.email().trim(),
+      city: this.f.city().trim(),
+      address: this.f.address().trim(),
+      mapsLink: this.f.mapsLink().trim(),
+      place: this.placeKey(),
     };
     if (!value.machine) e.machine = 'machine';
     if (value.company.length < 2) e.company = 'company';
     if (!PHONE_RX.test(value.phone)) e.phone = 'phone';
     if (!EMAIL_RX.test(value.email)) e.email = 'email';
+    if (value.city.length < 2) e.city = 'city';
+    if (value.address.length < 5) e.address = 'address';
+    if (value.mapsLink && !isLocationText(value.mapsLink)) e.mapsLink = 'mapsLink';
+    if (!this.place() || !this.placeConfirmed()) e.place = 'place';
     const rejected = this.rejected();
-    for (const k of Object.keys(rejected) as Field[]) if (rejected[k] === value[k]) e[k] ??= k;
+    for (const k of Object.keys(rejected) as Field[]) if (rejected[k] === value[k]) e[k] ??= k === 'place' ? 'placeInvalid' : k;
     return e;
   });
 
-  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email']];
+  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email', 'city', 'address', 'mapsLink', 'place']];
+
+  /** Translated errors for the place section */
+  protected readonly placeErrors = computed(() => {
+    const e = this.t().request.errors;
+    const text = (f: Field) => {
+      const k = this.showError(f);
+      return k ? e[k] : undefined;
+    };
+    return { city: text('city'), address: text('address'), mapsLink: text('mapsLink'), place: text('place') };
+  });
 
   constructor() {
     effect(() => {
@@ -115,6 +143,12 @@ export class RequestPage implements OnDestroy {
       const t = this.type();
       if (t && this.types.includes(t as RequestType)) this.f.type.set(t as RequestType);
     });
+  }
+
+  /** The pin as text, so a pin the server refused stays marked until it moves */
+  private placeKey(): string {
+    const p = this.place();
+    return p ? `${p.lat},${p.lng}` : '';
   }
 
   protected stepValid(i: number): boolean {
@@ -215,6 +249,13 @@ export class RequestPage implements OnDestroy {
     const form = new FormData();
     for (const [key, sig] of Object.entries(this.f)) form.append(key, String(sig()).trim());
     form.append('language', this.i18n.lang());
+    const pl = this.place();
+    if (pl) {
+      form.append('lat', String(pl.lat));
+      form.append('lng', String(pl.lng));
+      form.append('placeSource', pl.source);
+      if (pl.accuracy !== null) form.append('accuracy', String(pl.accuracy));
+    }
     for (const p of this.photos()) form.append('photos', p.file, p.file.name);
 
     this.sending.set(true);
@@ -240,6 +281,10 @@ export class RequestPage implements OnDestroy {
             company: this.f.company().trim(),
             phone: this.f.phone().trim(),
             email: this.f.email().trim(),
+            city: this.f.city().trim(),
+            address: this.f.address().trim(),
+            mapsLink: this.f.mapsLink().trim(),
+            place: this.placeKey(),
           };
           this.rejected.set(Object.fromEntries(known.map((k) => [k, values[k]])));
           this.touched.set(true);

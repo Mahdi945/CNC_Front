@@ -113,14 +113,6 @@
   }
 }
 
-.btn-wa app-icon {
-  color: #25d366;
-}
-
-.btn-wa:hover {
-  border-color: #25d366;
-}
-
 /* ---------- Stats ---------- */
 .stats {
   position: relative;

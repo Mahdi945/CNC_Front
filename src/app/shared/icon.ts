@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, Renderer2, effect, inje
 import {
   ArrowLeft, ArrowRight, Ban, Calendar, CalendarClock, Camera, ChartColumn, Check, ChevronDown, ChevronLeft,
   ChevronRight, CircleCheck, CircuitBoard, ClipboardList, Clock, Cog, Copy, Cpu, Download, Drill, ExternalLink, Eye, EyeOff,
-  Factory, Flame, Gauge, GraduationCap, HardHat, Inbox, Languages, Layers, LoaderCircle, Lock, LogOut, Mail, MapPin,
-  Menu, MessageCircle, Moon, Package, Phone, PlugZap, RefreshCcw, Rotate3d, ScanLine, Search, Settings2, ShieldCheck,
+  Factory, Flame, Gauge, GraduationCap, HardHat, Inbox, Languages, Layers, LoaderCircle, LocateFixed, Lock, LogOut, Mail, MapPin,
+  Menu, MessageCircle, Moon, Navigation, Package, Phone, PlugZap, RefreshCcw, Rotate3d, ScanLine, Search, Settings2, ShieldCheck,
   SlidersHorizontal, Sparkles, Stethoscope, Sun, Trash2, TriangleAlert, Truck, Upload, User, Users, Workflow, Wrench, X,
   Zap, type IconNode,
 } from 'lucide';
@@ -52,8 +52,8 @@ const ICONS = {
   'chevron-right': ChevronRight, 'circle-check': CircleCheck, circuit: CircuitBoard, clipboard: ClipboardList,
   clock: Clock, cog: Cog, copy: Copy, cpu: Cpu, download: Download, drill: Drill, external: ExternalLink, eye: Eye, 'eye-off': EyeOff,
   factory: Factory, flame: Flame, gauge: Gauge, graduation: GraduationCap, 'hard-hat': HardHat, inbox: Inbox,
-  languages: Languages, layers: Layers, loader: LoaderCircle, lock: Lock, logout: LogOut, mail: Mail, 'map-pin': MapPin,
-  menu: Menu, message: MessageCircle, moon: Moon, package: Package, phone: Phone, plug: PlugZap, refresh: RefreshCcw,
+  languages: Languages, layers: Layers, loader: LoaderCircle, locate: LocateFixed, lock: Lock, logout: LogOut, mail: Mail, 'map-pin': MapPin,
+  menu: Menu, message: MessageCircle, moon: Moon, navigation: Navigation, package: Package, phone: Phone, plug: PlugZap, refresh: RefreshCcw,
   rotate3d: Rotate3d, scan: ScanLine, search: Search, settings: Settings2, shield: ShieldCheck, sliders: SlidersHorizontal,
   sparkles: Sparkles, stethoscope: Stethoscope, sun: Sun, trash: Trash2, alert: TriangleAlert, truck: Truck,
   upload: Upload, user: User, users: Users, workflow: Workflow, wrench: Wrench, x: X, zap: Zap,

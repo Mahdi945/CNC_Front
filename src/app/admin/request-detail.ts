@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Icon } from '../shared/icon';
 import { RequestStatus } from '../core/api.service';
 import { AdminRequest, AdminService, Notification } from './admin.service';
+import { MapTarget, accuracyLabel, addressQuery, isMapsUrl, mapsDirectionsUrl, mapsEmbedUrl, mapsOpenUrl, parsePoint } from '../shared/geo';
 import { LANG_LABEL, STATUS, STATUSES, URGENCY, fmtDate, machineLabel, typeLabel } from './admin-labels';
 
 /** Browsers (except Safari) cannot display HEIC photos: those are offered as a download instead. */
@@ -18,6 +20,14 @@ const SAVED_MESSAGE: Record<Notification, { text: string; ok: boolean }> = {
 
 type PhotoState = { url: string | null; failed: boolean; viewable: boolean };
 
+/** How the customer found the point they confirmed on the map */
+const PLACE_SOURCE: Record<string, string> = {
+  gps: 'position GPS de son téléphone',
+  link: 'lien Google Maps',
+  search: 'adresse trouvée sur la carte',
+  pin: 'placé à la main sur la carte',
+};
+
 @Component({
   selector: 'app-request-detail',
   imports: [RouterLink, Icon],
@@ -32,6 +42,7 @@ export class RequestDetail {
 
   private readonly admin = inject(AdminService);
   private readonly router = inject(Router);
+  private readonly sanitizer = inject(DomSanitizer);
   protected readonly STATUS = STATUS;
   protected readonly STATUSES = STATUSES;
   protected readonly URGENCY = URGENCY;
@@ -74,6 +85,47 @@ export class RequestDetail {
     const r = this.req();
     return r ? `mailto:${r.email}?subject=${encodeURIComponent(`Votre demande ${r.trackingCode}`)}` : '';
   });
+  /**
+   * Where to go, best first: the customer's Google Maps link, their phone's GPS position, then the typed address.
+   * kind says how sure the place is.
+   */
+  protected readonly place = computed(() => {
+    const r = this.req();
+    if (!r) return null;
+    const address = [r.address, r.city].filter(Boolean).join(', ');
+    const link = r.mapsLink && isMapsUrl(r.mapsLink) ? r.mapsLink : '';
+    let target: MapTarget | null = null;
+    let kind: 'exact' | 'check' | 'none' = 'none';
+    let note = 'Aucune adresse donnée — demandez-la au client.';
+    const linkPoint = parsePoint(r.mapsLink);
+    if (r.place) {
+      target = { point: { lat: r.place.lat, lng: r.place.lng } };
+      kind = 'exact';
+      const acc = r.place.source === 'gps' && r.place.accuracy ? ` (${accuracyLabel(r.place.accuracy)})` : '';
+      note = `Repère confirmé par le client sur la carte — ${PLACE_SOURCE[r.place.source] ?? r.place.source}${acc}.`;
+    } else if (linkPoint) {
+      // Requests sent before the map was required
+      [target, kind, note] = [{ point: linkPoint }, 'exact', 'Lien Google Maps envoyé par le client.'];
+    } else if (address) {
+      [target, kind, note] = [{ query: addressQuery(r.address, r.city) }, 'check', 'D’après l’adresse tapée par le client — à confirmer au téléphone.'];
+    }
+    return {
+      kind,
+      note,
+      address,
+      link,
+      coords: r.place ? `${r.place.lat}, ${r.place.lng}` : '',
+      open: target ? mapsOpenUrl(target) : null,
+      directions: target ? mapsDirectionsUrl(target) : null,
+      target,
+    };
+  });
+  protected readonly satellite = signal(false);
+  protected readonly mapSrc = computed(() => {
+    const target = this.place()?.target;
+    return target ? this.sanitizer.bypassSecurityTrustResourceUrl(mapsEmbedUrl(target, this.satellite())) : null;
+  });
+
   protected readonly dateChanged = computed(() => {
     const r = this.req();
     return !!r && this.scheduledAt() !== this.toLocalInput(r.scheduledAt);

@@ -9,7 +9,8 @@
 
 .layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  /* minmax(0, …): columns may shrink below their content, so nothing overflows on phones */
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 32px;
   align-items: start;
 }
@@ -98,6 +99,7 @@
 
 .pane {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 26px;
   animation: pane-in 0.45s var(--ease);
 }
@@ -121,10 +123,12 @@
 }
 
 fieldset {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -266,7 +270,7 @@ legend {
 
 .row2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -563,7 +567,7 @@ legend {
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .aside {
@@ -581,7 +585,7 @@ legend {
   .row2,
   .urgency,
   .aside {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .stepper .label {
