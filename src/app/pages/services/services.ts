@@ -26,14 +26,17 @@ import { CtaBanner } from '../../shared/cta-banner';
 
     <div class="container list">
       @for (s of services; track s.key; let i = $index) {
-        <article class="row" [class.reverse]="i % 2 === 1" [id]="s.key" appReveal>
-          <figure class="media">
+        <article class="row" [class.reverse]="i % 2 === 1" [id]="s.key">
+          <figure class="media" appReveal [revealFrom]="i % 2 === 0 ? 'start' : 'end'">
             @let p = photo(s.image);
             <img [src]="src(p, 960)" [srcset]="srcset(p)" sizes="(max-width: 900px) 100vw, 560px"
               [alt]="t().gallery.captions[p.name]" loading="lazy" decoding="async" />
             <span class="num ltr">0{{ i + 1 }}</span>
+            @if (p.credit; as c) {
+              <figcaption class="credit"><a [href]="c.url" target="_blank" rel="noopener">{{ t().gallery.illustration }} · {{ c.author }} · {{ c.license }}</a></figcaption>
+            }
           </figure>
-          <div class="body">
+          <div class="body" appReveal="1" [revealFrom]="i % 2 === 0 ? 'end' : 'start'">
             <span class="icon-tile"><app-icon [name]="s.icon" /></span>
             <h2 class="h2">{{ t().services[s.key].title }}</h2>
             <p class="lead">{{ t().services[s.key].short }}</p>
@@ -52,13 +55,13 @@ import { CtaBanner } from '../../shared/cta-banner';
 
     <section class="section section--alt">
       <div class="container">
-        <div class="section-head section-head--center" appReveal>
+        <div class="section-head section-head--center" appReveal revealFrom="blur">
           <p class="eyebrow">{{ t().machinesSection.eyebrow }}</p>
           <h2 class="h2">{{ t().machinesSection.title }}</h2>
         </div>
         <div class="machines">
           @for (m of machines; track m.key; let i = $index) {
-            <a class="card card--hover m" appSpotlight [appReveal]="i % 4" [routerLink]="i18n.link('demande')" [queryParams]="{ machine: m.key }">
+            <a class="card card--hover m" appSpotlight [appReveal]="i % 4" revealFrom="zoom" [routerLink]="i18n.link('demande')" [queryParams]="{ machine: m.key }">
               <app-icon [name]="m.icon" [stroke]="1.5" />
               <span>{{ t().machines[m.key].name }}</span>
             </a>
@@ -74,13 +77,17 @@ import { CtaBanner } from '../../shared/cta-banner';
     .jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
     .jump .chip { transition: border-color .2s, color .2s; }
     .jump .chip:hover { border-color: var(--accent); color: var(--text); }
-    .list { display: grid; gap: clamp(64px, 9vw, 120px); padding-block: clamp(64px, 9vw, 120px); }
+    .list { display: grid; gap: clamp(48px, 7vw, 88px); padding-block: clamp(56px, 7vw, 96px); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; scroll-margin-top: calc(var(--header-h) + 24px); }
     .row.reverse .media { order: 2; }
     .media { position: relative; margin: 0; }
     .media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 28px; border: 1px solid var(--border); }
     .num { position: absolute; top: -22px; inset-inline-start: -14px; font-family: var(--font-display); font-weight: 700; font-size: 4.2rem;
       line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--accent); opacity: .9; }
+    .credit { position: absolute; inset: auto 14px 12px auto; max-width: calc(100% - 28px); padding: 4px 10px; border-radius: 99px;
+      background: rgb(3 7 14 / .6); color: rgb(255 255 255 / .85); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    [dir='rtl'] .credit { inset: auto auto 12px 14px; }
+    .credit a:hover { text-decoration: underline; }
     .body { display: grid; gap: 18px; justify-items: start; }
     .body .lead { margin: 0; }
     .points { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }

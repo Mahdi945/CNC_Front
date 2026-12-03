@@ -1,13 +1,17 @@
 import { Directive, ElementRef, PLATFORM_ID, afterNextRender, inject, input, OnDestroy } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
+export type RevealFrom = 'up' | 'start' | 'end' | 'zoom' | 'blur';
+
 /**
- * Fades/slides an element in when it scrolls into view: <section appReveal> or appReveal="2" for a delay step.
+ * Animates an element in when it scrolls into view: <section appReveal>, appReveal="2" for a delay step,
+ * and revealFrom="start" | "end" | "zoom" | "blur" for the direction ("start" = from the left, or the right in Arabic).
  * Content stays visible without JavaScript and for people who prefer reduced motion.
  */
-@Directive({ selector: '[appReveal]', host: { class: 'reveal' } })
+@Directive({ selector: '[appReveal]', host: { class: 'reveal', '[attr.data-reveal]': 'revealFrom()' } })
 export class Reveal implements OnDestroy {
   readonly appReveal = input<string | number>('');
+  readonly revealFrom = input<RevealFrom>('up');
   private observer?: IntersectionObserver;
 
   constructor() {

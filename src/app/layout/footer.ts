@@ -43,6 +43,7 @@ import { Logo } from '../shared/logo';
         <div class="contact">
           <h2>{{ t().footer.contactTitle }}</h2>
           <a [href]="'tel:' + site.phone"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
+          <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener"><app-icon name="whatsapp" /><span class="ltr">{{ site.whatsappDisplay }}</span></a>
           <a [href]="'mailto:' + site.email"><app-icon name="mail" /><span>{{ site.email }}</span></a>
           <a [href]="site.mapsUrl" target="_blank" rel="noopener"><app-icon name="map-pin" /><span>{{ t().contact.addressValue }}</span></a>
         </div>

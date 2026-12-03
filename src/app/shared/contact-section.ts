@@ -23,13 +23,13 @@ import { Spotlight } from './spotlight';
             </a>
             <a class="card card--hover item" appSpotlight [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener">
               <span class="icon-tile wa"><app-icon name="whatsapp" /></span>
-              <span><small>WhatsApp</small><strong class="ltr">{{ site.phoneDisplay }}</strong></span>
+              <span><small>WhatsApp</small><strong class="ltr">{{ site.whatsappDisplay }}</strong></span>
             </a>
-            <a class="card card--hover item" appSpotlight [href]="'mailto:' + site.email">
+            <a class="card card--hover item wide" appSpotlight [href]="'mailto:' + site.email">
               <span class="icon-tile"><app-icon name="mail" /></span>
               <span><small>{{ t().contact.email }}</small><strong>{{ site.email }}</strong></span>
             </a>
-            <a class="card card--hover item" appSpotlight [href]="site.mapsUrl" target="_blank" rel="noopener">
+            <a class="card card--hover item wide" appSpotlight [href]="site.mapsUrl" target="_blank" rel="noopener">
               <span class="icon-tile"><app-icon name="map-pin" /></span>
               <span><small>{{ t().contact.address }}</small><strong>{{ t().contact.addressValue }}</strong></span>
             </a>
@@ -62,7 +62,8 @@ import { Spotlight } from './spotlight';
     .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }
     .item { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: var(--radius); overflow: hidden; }
     .item small { display: block; color: var(--muted); font-size: .8rem; }
-    .item strong { display: block; font-weight: 650; word-break: break-word; }
+    .item strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
+    .item.wide { grid-column: 1 / -1; }
     .icon-tile { width: 46px; height: 46px; --icon-size: 22px; flex: none; }
     .icon-tile.wa { background: rgb(37 211 102 / .14); color: #25d366; }
     .follow { display: flex; align-items: center; gap: 10px; margin-top: 24px; }

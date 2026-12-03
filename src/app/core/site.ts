@@ -9,7 +9,8 @@ export const SITE = {
   owner: 'Mongi Bey',
   phoneDisplay: '+216 98 209 018',
   phone: '+21698209018',
-  whatsapp: '21698209018',
+  whatsapp: '21699209018',
+  whatsappDisplay: '+216 99 209 018',
   email: 'mongi.bey@gmail.com',
   address: {
     street: 'Bir El Bey',

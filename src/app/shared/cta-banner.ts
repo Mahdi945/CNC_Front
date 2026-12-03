@@ -10,7 +10,7 @@ import { Reveal } from './reveal';
   selector: 'app-cta-banner',
   imports: [RouterLink, Icon, Reveal],
   template: `
-    <section class="container" appReveal>
+    <section class="container" appReveal revealFrom="zoom">
       <div class="banner bg-grid">
         <div class="sparks" aria-hidden="true">
           @for (s of sparks; track $index) {
@@ -36,6 +36,7 @@ import { Reveal } from './reveal';
       background-color: var(--surface); box-shadow: var(--shadow); }
     .banner::before { content: ''; position: absolute; inset: -40% -10% auto auto; width: 520px; height: 520px; border-radius: 50%;
       background: radial-gradient(circle, var(--glow), transparent 65%); }
+    .sparks { position: absolute; inset: 0; pointer-events: none; }
     .text, .actions { position: relative; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
     .sparks i { position: absolute; bottom: -10px; left: var(--x); width: 3px; height: 3px; border-radius: 50%; background: var(--accent);

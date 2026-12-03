@@ -14,8 +14,14 @@ import { Icon } from './icon';
       <img [src]="src(p, 1600)" [srcset]="srcset(p)" sizes="92vw" [alt]="caption()"
         (pointerdown)="downX = $event.clientX" (pointerup)="swipe($event.clientX)" />
       <figcaption>
-        <span class="badge"><app-icon name="check" />{{ t().gallery.real }}</span>
-        {{ caption() }}
+        @if (p.credit; as c) {
+          <span class="badge badge--muted">{{ t().gallery.illustration }}</span>
+          {{ caption() }}
+          <a class="credit" [href]="c.url" target="_blank" rel="noopener">{{ t().gallery.credit }} : {{ c.author }} · {{ c.license }}</a>
+        } @else {
+          <span class="badge"><app-icon name="check" />{{ t().gallery.real }}</span>
+          {{ caption() }}
+        }
         <span class="count ltr">{{ index() + 1 }} / {{ photos().length }}</span>
       </figcaption>
     </figure>
@@ -33,6 +39,9 @@ import { Icon } from './icon';
     img { max-width: min(1400px, 100%); max-height: calc(100vh - 170px); object-fit: contain; border-radius: 14px; margin-inline: auto; user-select: none; touch-action: pan-y; }
     figcaption { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; color: #e8eef7; font-weight: 550; text-align: center; }
     .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgb(34 197 94 / .15); color: #4ade80; font-size: .8rem; --icon-size: 14px; }
+    .badge--muted { background: rgb(255 255 255 / .12); color: #cbd5e1; }
+    .credit { display: block; flex-basis: 100%; color: rgb(255 255 255 / .65); font-size: .78rem; }
+    .credit:hover { color: #fff; text-decoration: underline; }
     .count { color: #8193ab; font-size: .88rem; }
     .icon-btn { position: absolute; background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .15); color: #fff; width: 48px; height: 48px; }
     .close { top: 16px; inset-inline-end: 16px; }

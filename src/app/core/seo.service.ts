@@ -70,10 +70,10 @@ export class Seo {
       description: t.seo.home.description,
       url: `${SITE.url}/${this.i18n.lang()}`,
       logo: `${SITE.url}/icons/icon-512.png`,
-      image: [`${SITE.url}/og-image.jpg`, `${SITE.url}/images/workshop-mongi-bey-960.webp`],
+      image: [`${SITE.url}/og-image.jpg`, `${SITE.url}/images/mongi-bey-portrait-800.webp`],
       telephone: SITE.phone,
       email: SITE.email,
-      founder: { '@type': 'Person', name: SITE.owner },
+      founder: { '@type': 'Person', name: SITE.owner, image: `${SITE.url}/images/mongi-bey-portrait-800.webp` },
       address: {
         '@type': 'PostalAddress',
         streetAddress: SITE.address.street,

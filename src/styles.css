@@ -213,7 +213,7 @@ p {
 }
 
 .section {
-  padding-block: clamp(72px, 10vw, 128px);
+  padding-block: clamp(56px, 7vw, 96px);
   position: relative;
 }
 
@@ -223,7 +223,7 @@ p {
 
 .section-head {
   max-width: 720px;
-  margin-bottom: clamp(36px, 5vw, 56px);
+  margin-bottom: clamp(28px, 4vw, 44px);
 }
 
 .section-head--center {
@@ -595,13 +595,40 @@ textarea.input {
 /* ---------- Scroll reveal ---------- */
 .reveal {
   transition:
-    opacity 0.8s var(--ease) var(--reveal-delay, 0ms),
-    transform 0.8s var(--ease) var(--reveal-delay, 0ms);
+    opacity 0.9s var(--ease) var(--reveal-delay, 0ms),
+    transform 0.9s var(--ease) var(--reveal-delay, 0ms),
+    filter 0.9s var(--ease) var(--reveal-delay, 0ms);
 }
 
 .reveal--hidden {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(32px);
+}
+
+/* "start" comes from the reading side: left in French/English, right in Arabic */
+.reveal--hidden[data-reveal='start'] {
+  transform: translateX(-64px);
+}
+
+.reveal--hidden[data-reveal='end'] {
+  transform: translateX(64px);
+}
+
+[dir='rtl'] .reveal--hidden[data-reveal='start'] {
+  transform: translateX(64px);
+}
+
+[dir='rtl'] .reveal--hidden[data-reveal='end'] {
+  transform: translateX(-64px);
+}
+
+.reveal--hidden[data-reveal='zoom'] {
+  transform: scale(0.9);
+}
+
+.reveal--hidden[data-reveal='blur'] {
+  filter: blur(10px);
+  transform: translateY(16px);
 }
 
 /* ---------- Animations ---------- */

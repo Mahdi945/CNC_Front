@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { I18n } from '../../core/i18n/i18n.service';
-import { GalleryCategory, WORK_PHOTOS, src, srcset } from '../../core/content';
+import { GalleryCategory, MACHINE_PHOTOS, Photo, WORK_PHOTOS, src, srcset } from '../../core/content';
 import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/reveal';
 import { Lightbox } from '../../shared/lightbox';
@@ -33,7 +33,7 @@ type Filter = 'all' | GalleryCategory;
 
         <div class="masonry">
           @for (p of visible(); track p.name; let i = $index) {
-            <button type="button" class="tile" [appReveal]="i % 3" (click)="open.set(i)" [attr.aria-label]="t().gallery.open + ' : ' + t().gallery.captions[p.name]">
+            <button type="button" class="tile" [appReveal]="i % 3" revealFrom="zoom" (click)="openIn(visible(), i)" [attr.aria-label]="t().gallery.open + ' : ' + t().gallery.captions[p.name]">
               <img [src]="src(p, 960)" [srcset]="srcset(p)" sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 400px"
                 [alt]="t().gallery.captions[p.name]" [style.aspect-ratio]="p.ratio" loading="lazy" decoding="async" />
               <span class="overlay">
@@ -47,8 +47,32 @@ type Filter = 'all' | GalleryCategory;
       </div>
     </section>
 
+    <!-- Illustration photos (not our interventions), always credited -->
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section-head" appReveal revealFrom="start">
+          <p class="eyebrow">{{ t().gallery.catalogEyebrow }}</p>
+          <h2 class="h2">{{ t().gallery.catalogTitle }}</h2>
+          <p class="lead">{{ t().gallery.catalogLead }}</p>
+        </div>
+        <div class="catalog">
+          @for (p of catalog; track p.name; let i = $index) {
+            <figure class="cat" [appReveal]="i % 4" revealFrom="up">
+              <button type="button" class="cat-img" (click)="openIn(catalog, i)" [attr.aria-label]="t().gallery.open + ' : ' + t().gallery.captions[p.name]">
+                <img [src]="src(p, 480)" [srcset]="srcset(p)" sizes="(max-width: 640px) 100vw, 320px" [alt]="t().gallery.captions[p.name]" loading="lazy" decoding="async" />
+              </button>
+              <figcaption>
+                <strong>{{ t().gallery.captions[p.name] }}</strong>
+                <a [href]="p.credit!.url" target="_blank" rel="noopener">{{ t().gallery.credit }} : {{ p.credit!.author }} · {{ p.credit!.license }}</a>
+              </figcaption>
+            </figure>
+          }
+        </div>
+      </div>
+    </section>
+
     @if (open() !== null) {
-      <app-lightbox [photos]="visible()" [(index)]="open" />
+      <app-lightbox [photos]="lightboxPhotos()" [(index)]="open" />
     }
     <app-cta-banner />
   `,
@@ -72,6 +96,15 @@ type Filter = 'all' | GalleryCategory;
     .zoom { position: absolute; top: 12px; inset-inline-end: 12px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
       background: rgb(3 7 14 / .5); color: #fff; opacity: 0; transition: .3s; --icon-size: 18px; }
     .tile:hover .zoom { opacity: 1; }
+    .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .cat { margin: 0; display: grid; gap: 10px; }
+    .cat-img { padding: 0; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--surface-2); }
+    .cat-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .8s var(--ease); }
+    .cat-img:hover img { transform: scale(1.05); }
+    .cat figcaption { display: grid; gap: 2px; padding-inline: 4px; }
+    .cat figcaption strong { font-size: .95rem; }
+    .cat figcaption a { color: var(--muted); font-size: .78rem; }
+    .cat figcaption a:hover { color: var(--accent); text-decoration: underline; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -80,6 +113,12 @@ export class GalleryPage {
   protected readonly filters: Filter[] = ['all', 'electrical', 'controls', 'machines', 'workshop'];
   protected readonly filter = signal<Filter>('all');
   protected readonly open = signal<number | null>(null);
+  protected readonly catalog = MACHINE_PHOTOS;
+  protected readonly lightboxPhotos = signal<Photo[]>([]);
+  protected openIn(list: Photo[], i: number): void {
+    this.lightboxPhotos.set(list);
+    this.open.set(i);
+  }
   protected readonly visible = computed(() =>
     this.filter() === 'all' ? WORK_PHOTOS : WORK_PHOTOS.filter((p) => p.category === this.filter()),
   );
