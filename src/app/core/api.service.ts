@@ -37,25 +37,30 @@ export class Api {
     return this.http.post<PublicRequest>(`${this.base}/api/requests/track`, { code, contact });
   }
 
-  /** The point behind a Google Maps link; the server follows short links (maps.app.goo.gl) for us. */
-  resolveLink(link: string): Observable<{ lat: number; lng: number }> {
-    return this.http.post<{ lat: number; lng: number }>(`${this.base}/api/requests/resolve-link`, { link });
-  }
-
   /**
-   * Finds a place in Tunisia with OpenStreetMap's Nominatim. Its rules: at most one search per second and
-   * no search-as-you-type, so it is only called when the customer asks (button) or leaves the city field.
+   * Address suggestions in Tunisia from Photon (komoot's free search on OpenStreetMap data, made for
+   * search-as-you-type; the form waits until typing pauses). Results near `near` come first. Names come in French: Photon has no Arabic.
    */
-  geocode(query: string, lang: string, settlement = false): Observable<GeocodeResult[]> {
-    const params: Record<string, string> = { q: query, format: 'jsonv2', countrycodes: 'tn', limit: '1', 'accept-language': lang };
-    if (settlement) params['featureType'] = 'settlement';
-    return this.http.get<GeocodeResult[]>('https://nominatim.openstreetmap.org/search', { params });
+  suggestAddresses(query: string, lang: 'fr' | 'en', near: { lat: number; lng: number }): Observable<PhotonResponse> {
+    return this.http.get<PhotonResponse>('https://photon.komoot.io/api/', {
+      params: { q: query, lang, limit: '20', bbox: '7.4,30.2,11.7,37.6', lat: String(near.lat), lon: String(near.lng) },
+    });
   }
 }
 
-export interface GeocodeResult {
-  lat: string;
-  lon: string;
-  display_name: string;
-  addresstype?: string;
+export interface PhotonResponse {
+  features: {
+    geometry: { coordinates: [number, number] };
+    properties: {
+      name?: string;
+      housenumber?: string;
+      street?: string;
+      district?: string;
+      city?: string;
+      county?: string;
+      state?: string;
+      countrycode?: string;
+      osm_key?: string;
+    };
+  }[];
 }

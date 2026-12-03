@@ -42,7 +42,7 @@
       @if (place(); as pl) {
         <section class="panel place">
           <h2 class="panel-title">Lieu d’intervention
-            <span class="sure" [attr.data-k]="pl.kind">{{ pl.kind === 'exact' ? 'exact' : pl.kind === 'none' ? 'inconnu' : 'à vérifier' }}</span>
+            <span class="sure" [attr.data-k]="pl.kind">{{ pl.badge }}</span>
           </h2>
           @if (pl.address) { <p class="addr"><app-icon name="map-pin" />{{ pl.address }}</p> }
           <p class="muted small">{{ pl.note }}</p>

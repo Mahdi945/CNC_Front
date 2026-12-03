@@ -1,0 +1,211 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.af {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.af-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  float: left; /* keeps the legend inside the padded box */
+  width: 100%;
+  padding: 0;
+  --icon-size: 18px;
+}
+
+.af-legend app-icon {
+  color: var(--accent);
+}
+
+.af-intro,
+.af-hint {
+  margin: 0;
+}
+
+.af-small {
+  font-size: 0.9rem;
+}
+
+.af-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.af-select {
+  cursor: pointer;
+}
+
+/* Address with its suggestion list */
+.af-combo {
+  position: relative;
+}
+
+/* Room for the tick on the side of the page direction (the text itself follows what is typed: dir="auto") */
+.af-combo .input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+:host-context([dir='rtl']) .af-combo .input {
+  padding-right: 16px;
+  padding-left: 40px;
+}
+
+.af-combo .input.ok {
+  border-color: var(--success);
+}
+
+.af-spinner,
+.af-tick {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 12px;
+  translate: 0 -50%;
+  color: var(--muted);
+  --icon-size: 20px;
+  pointer-events: none;
+}
+
+.af-tick {
+  color: var(--success);
+}
+
+.af-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.af-list li[role='option'] {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  --icon-size: 16px;
+}
+
+.af-list li[role='option'] app-icon {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.af-list li[role='option']:hover,
+.af-list li.active {
+  background: var(--surface-3);
+}
+
+.af-list strong {
+  display: block;
+  font-weight: 600;
+}
+
+.af-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.af-credit {
+  padding: 4px 10px 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: end;
+}
+
+/* Status of the address */
+.af-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  --icon-size: 18px;
+}
+
+.af-msg app-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.af-msg[data-tone='ok'] {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+}
+
+.af-msg[data-tone='ok'] app-icon {
+  color: var(--success);
+}
+
+.af-msg[data-tone='warn'] app-icon {
+  color: var(--warning);
+}
+
+.af-msg[data-tone='error'] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.af-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.af-confirm.invalid {
+  border-color: var(--danger);
+}
+
+.af-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.af-check input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  .af {
+    padding: 14px;
+  }
+
+  .af-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

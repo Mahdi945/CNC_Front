@@ -97,20 +97,33 @@ export class RequestDetail {
     let target: MapTarget | null = null;
     let kind: 'exact' | 'check' | 'none' = 'none';
     let note = 'Aucune adresse donnée — demandez-la au client.';
+    let badge = '';
     const linkPoint = parsePoint(r.mapsLink);
     if (r.place) {
       target = { point: { lat: r.place.lat, lng: r.place.lng } };
       kind = 'exact';
-      const acc = r.place.source === 'gps' && r.place.accuracy ? ` (${accuracyLabel(r.place.accuracy)})` : '';
-      note = `Repère confirmé par le client sur la carte — ${PLACE_SOURCE[r.place.source] ?? r.place.source}${acc}.`;
+      if (r.place.source === 'search') {
+        // Picked by the customer from the OpenStreetMap suggestions
+        badge = 'vérifiée';
+        note = `Adresse vérifiée sur OpenStreetMap : ${r.place.label || address}.`;
+      } else {
+        // Requests sent while the form had a map
+        const acc = r.place.source === 'gps' && r.place.accuracy ? ` (${accuracyLabel(r.place.accuracy)})` : '';
+        note = `Repère confirmé par le client sur la carte — ${PLACE_SOURCE[r.place.source] ?? r.place.source}${acc}.`;
+      }
     } else if (linkPoint) {
       // Requests sent before the map was required
       [target, kind, note] = [{ point: linkPoint }, 'exact', 'Lien Google Maps envoyé par le client.'];
     } else if (address) {
-      [target, kind, note] = [{ query: addressQuery(r.address, r.city) }, 'check', 'D’après l’adresse tapée par le client — à confirmer au téléphone.'];
+      [target, kind, note] = [
+        { query: addressQuery(r.address, r.city) },
+        'check',
+        'Adresse non vérifiée (introuvable sur la carte, confirmée par le client) — la carte montre une position approximative, à confirmer au téléphone.',
+      ];
     }
     return {
       kind,
+      badge: badge || (kind === 'exact' ? 'exact' : kind === 'none' ? 'inconnu' : 'à vérifier'),
       note,
       address,
       link,

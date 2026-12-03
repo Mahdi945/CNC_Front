@@ -177,10 +177,10 @@
                   </div>
                 </div>
 
-                <!-- Place of the job: required, a pin confirmed on the map -->
-                <app-place-picker
-                  [(city)]="f.city" [(address)]="f.address" [(mapsLink)]="f.mapsLink"
-                  [(place)]="place" [(confirmed)]="placeConfirmed" [errors]="placeErrors()" />
+                <!-- Place of the job: governorate from the list, address checked on OpenStreetMap or confirmed -->
+                <app-address-field
+                  [(city)]="f.city" [(address)]="f.address"
+                  [(checked)]="checkedAddress" [(confirmed)]="addressConfirmed" [errors]="placeErrors()" />
 
                 <fieldset>
                   <legend class="label">{{ t().request.preferredLabel }}</legend>

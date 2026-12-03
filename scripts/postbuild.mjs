@@ -62,11 +62,10 @@ const policy = (scriptHashes) =>
     `script-src 'self' ${scriptHashes.map((h) => `'sha256-${h}'`).join(' ')}`.trim(),
     // Angular puts component styles and a few style attributes inline
     "style-src 'self' 'unsafe-inline'",
-    // OpenStreetMap tiles for the map where customers place their factory
-    "img-src 'self' data: blob: https://tile.openstreetmap.org",
+    "img-src 'self' data: blob:",
     "font-src 'self'",
-    // Nominatim (OpenStreetMap) finds the typed address on that map
-    `connect-src 'self' ${apiUrl} https://nominatim.openstreetmap.org`,
+    // Photon (OpenStreetMap data) suggests and checks the address typed in the request form
+    `connect-src 'self' ${apiUrl} https://photon.komoot.io`,
     // The Google map, loaded only when the visitor asks for it
     'frame-src https://www.google.com',
     "object-src 'none'",

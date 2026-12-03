@@ -1,0 +1,70 @@
+@let p = t().request.place;
+<fieldset class="af">
+  <legend class="label af-legend"><app-icon name="map-pin" />{{ p.title }}</legend>
+  <p class="muted af-small af-intro">{{ p.intro }}</p>
+
+  <div class="af-row">
+    <div class="field">
+      <label for="city">{{ t().request.city }}</label>
+      <select id="city" class="input af-select" [class.invalid]="!!errors().city" [attr.aria-invalid]="!!errors().city"
+        (change)="onGovernorate(value($event))">
+        <option value="" disabled [selected]="!city()">{{ t().request.cityPh }}</option>
+        @for (g of governorates; track g.fr) {
+          <option [value]="g.fr" [selected]="city() === g.fr">{{ g[i18n.lang()] }}</option>
+        }
+      </select>
+      @if (errors().city; as e) { <p class="field-error">{{ e }}</p> }
+    </div>
+
+    <div class="field">
+      <label for="address">{{ t().request.address }}</label>
+      <div class="af-combo">
+        <input id="address" class="input" type="text" dir="auto" autocomplete="off" maxlength="200" [placeholder]="t().request.addressPh"
+          role="combobox" aria-autocomplete="list" aria-controls="address-list" aria-describedby="address-status"
+          [attr.aria-expanded]="open()" [attr.aria-activedescendant]="open() && active() >= 0 ? 'address-opt-' + active() : null"
+          [class.invalid]="!!errors().address" [attr.aria-invalid]="!!errors().address" [class.ok]="!!checked()"
+          [value]="address()" (input)="onType(value($event))" (keydown)="onKey($event)" (blur)="onLeave()" (focus)="onFocus()" />
+        @if (searching()) { <app-icon name="loader" class="spin af-spinner" /> }
+        @else if (checked()) { <app-icon name="circle-check" class="af-tick" /> }
+        @if (open()) {
+          <ul id="address-list" class="af-list" role="listbox" [attr.aria-label]="p.suggestions">
+            @for (s of suggestions(); track s.label; let i = $index) {
+              <li [id]="'address-opt-' + i" role="option" [attr.aria-selected]="i === active()" [class.active]="i === active()"
+                (mousedown)="$event.preventDefault(); pick(s)">
+                <app-icon name="map-pin" />
+                <span dir="auto"><strong>{{ s.main }}</strong>@if (s.detail) { <small>{{ s.detail }}</small> }</span>
+              </li>
+            }
+            <li class="af-credit" role="presentation">© OpenStreetMap</li>
+          </ul>
+        }
+      </div>
+      @if (errors().address; as e) { <p class="field-error">{{ e }}</p> }
+    </div>
+  </div>
+
+  <div id="address-status" aria-live="polite">
+    @if (!city() && address().trim().length >= 3) {
+      <p class="af-msg" data-tone="warn">{{ p.chooseGovFirst }}</p>
+    } @else if (checked(); as c) {
+      <p class="af-msg" data-tone="ok"><app-icon name="circle-check" /><span>{{ p.verified }} <bdi><strong>{{ c.label }}</strong></bdi></span></p>
+    } @else if (needsConfirm()) {
+      <div class="af-confirm" [class.invalid]="!!errors().place && !confirmed()">
+        @if (otherGov(); as g) {
+          <p class="af-msg" data-tone="error"><app-icon name="alert" /><span>{{ p.otherGov.replace('{gov}', govLabel(g)) }}</span></p>
+        } @else {
+          <p class="af-msg" data-tone="warn"><app-icon name="alert" /><span>{{ p.unverified }}</span></p>
+        }
+        <label class="af-check">
+          <input id="addressConfirmed" type="checkbox" [checked]="confirmed()" (change)="confirmed.set($any($event.target).checked)" />
+          <span>{{ p.confirm }}</span>
+        </label>
+      </div>
+    } @else {
+      <p class="muted af-small af-hint">{{ p.hint }}</p>
+    }
+    @if (errors().place && !checked() && !confirmed()) {
+      <p class="field-error" role="alert">{{ errors().place }}</p>
+    }
+  </div>
+</fieldset>

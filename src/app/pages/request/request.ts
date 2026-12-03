@@ -8,14 +8,14 @@ import { MACHINES, MachineKey } from '../../core/content';
 import type { Dict } from '../../core/i18n/fr';
 import { Icon } from '../../shared/icon';
 import { shrinkPhoto } from '../../shared/shrink-photo';
-import { isLocationText } from '../../shared/geo';
-import { Place, PlacePicker } from './place-picker';
+import { GOVERNORATES } from '../../core/governorates';
+import { AddressField, CheckedAddress } from './address-field';
 
 type RequestType = keyof Dict['request']['types'];
 type Urgency = keyof Dict['request']['urgency'];
 type Preferred = keyof Dict['request']['preferred'];
 type ErrorKey = keyof Dict['request']['errors'];
-type Field = 'machine' | 'company' | 'phone' | 'email' | 'city' | 'address' | 'mapsLink' | 'place';
+type Field = 'machine' | 'company' | 'phone' | 'email' | 'city' | 'address' | 'place';
 
 interface PhotoItem {
   file: File;
@@ -31,15 +31,16 @@ const MAX_TOTAL = 4 * 1024 * 1024;
 /** Backend field name -> form field */
 const SERVER_FIELDS: Record<string, Field> = {
   machineCategory: 'machine', company: 'company', phone: 'phone', email: 'email',
-  city: 'city', address: 'address', mapsLink: 'mapsLink', lat: 'place', lng: 'place', placeSource: 'place',
+  city: 'city', address: 'address', lat: 'place', lng: 'place', addressLabel: 'place', addressConfirmed: 'place',
 };
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RX = /^\+?[0-9 ().-]{8,25}$/;
+const GOVERNORATE_NAMES = GOVERNORATES.map((g) => g.fr);
 
 @Component({
   selector: 'app-request-page',
-  imports: [RouterLink, Icon, PlacePicker],
+  imports: [RouterLink, Icon, AddressField],
   templateUrl: './request.html',
   styleUrl: './request.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,7 +76,6 @@ export class RequestPage implements OnDestroy {
     email: signal(''),
     city: signal(''),
     address: signal(''),
-    mapsLink: signal(''),
     preferredContact: signal<Preferred>('phone'),
     website: signal(''), // honeypot
   };
@@ -93,9 +93,9 @@ export class RequestPage implements OnDestroy {
   protected readonly result = signal<string | null>(null);
   protected readonly copied = signal(false);
 
-  // ---------- Place of the job (required: a pin confirmed on the map) ----------
-  protected readonly place = signal<Place | null>(null);
-  protected readonly placeConfirmed = signal(false);
+  // ---------- Place of the job (required: an address picked from the suggestions, or confirmed by the customer) ----------
+  protected readonly checkedAddress = signal<CheckedAddress | null>(null);
+  protected readonly addressConfirmed = signal(false);
 
   protected readonly errors = computed(() => {
     const e: Partial<Record<Field, ErrorKey>> = {};
@@ -106,23 +106,21 @@ export class RequestPage implements OnDestroy {
       email: this.f.email().trim(),
       city: this.f.city().trim(),
       address: this.f.address().trim(),
-      mapsLink: this.f.mapsLink().trim(),
       place: this.placeKey(),
     };
     if (!value.machine) e.machine = 'machine';
     if (value.company.length < 2) e.company = 'company';
     if (!PHONE_RX.test(value.phone)) e.phone = 'phone';
     if (!EMAIL_RX.test(value.email)) e.email = 'email';
-    if (value.city.length < 2) e.city = 'city';
+    if (!GOVERNORATE_NAMES.includes(value.city)) e.city = 'city';
     if (value.address.length < 5) e.address = 'address';
-    if (value.mapsLink && !isLocationText(value.mapsLink)) e.mapsLink = 'mapsLink';
-    if (!this.place() || !this.placeConfirmed()) e.place = 'place';
+    if (!this.checkedAddress() && !this.addressConfirmed()) e.place = 'place';
     const rejected = this.rejected();
     for (const k of Object.keys(rejected) as Field[]) if (rejected[k] === value[k]) e[k] ??= k === 'place' ? 'placeInvalid' : k;
     return e;
   });
 
-  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email', 'city', 'address', 'mapsLink', 'place']];
+  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email', 'city', 'address', 'place']];
 
   /** Translated errors for the place section */
   protected readonly placeErrors = computed(() => {
@@ -131,7 +129,7 @@ export class RequestPage implements OnDestroy {
       const k = this.showError(f);
       return k ? e[k] : undefined;
     };
-    return { city: text('city'), address: text('address'), mapsLink: text('mapsLink'), place: text('place') };
+    return { city: text('city'), address: text('address'), place: text('place') };
   });
 
   constructor() {
@@ -145,10 +143,10 @@ export class RequestPage implements OnDestroy {
     });
   }
 
-  /** The pin as text, so a pin the server refused stays marked until it moves */
+  /** The checked address as text, so one the server refused stays marked until it changes */
   private placeKey(): string {
-    const p = this.place();
-    return p ? `${p.lat},${p.lng}` : '';
+    const c = this.checkedAddress();
+    return c ? `${c.lat},${c.lng}` : this.addressConfirmed() ? 'confirmed' : '';
   }
 
   protected stepValid(i: number): boolean {
@@ -249,12 +247,13 @@ export class RequestPage implements OnDestroy {
     const form = new FormData();
     for (const [key, sig] of Object.entries(this.f)) form.append(key, String(sig()).trim());
     form.append('language', this.i18n.lang());
-    const pl = this.place();
-    if (pl) {
-      form.append('lat', String(pl.lat));
-      form.append('lng', String(pl.lng));
-      form.append('placeSource', pl.source);
-      if (pl.accuracy !== null) form.append('accuracy', String(pl.accuracy));
+    const checked = this.checkedAddress();
+    if (checked) {
+      form.append('lat', String(checked.lat));
+      form.append('lng', String(checked.lng));
+      form.append('addressLabel', checked.label);
+    } else {
+      form.append('addressConfirmed', 'true');
     }
     for (const p of this.photos()) form.append('photos', p.file, p.file.name);
 
@@ -283,7 +282,6 @@ export class RequestPage implements OnDestroy {
             email: this.f.email().trim(),
             city: this.f.city().trim(),
             address: this.f.address().trim(),
-            mapsLink: this.f.mapsLink().trim(),
             place: this.placeKey(),
           };
           this.rejected.set(Object.fromEntries(known.map((k) => [k, values[k]])));
