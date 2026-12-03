@@ -28,6 +28,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .name { font-family: var(--font-display); font-weight: 700; font-size: 1.22rem; letter-spacing: -0.01em; }
     .name span { color: var(--accent); }
     .owner { font-size: 0.74rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3px; direction: ltr; text-align: start; }
+    /* Very small phones (320-380 px): everything must fit next to the header buttons */
+    @media (max-width: 380px) { :host { gap: 8px; } .mark { width: 36px; height: 36px; } .name { font-size: 1.05rem; } .owner { font-size: 0.68rem; } }
     .spark { animation: spark 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     .s2 { animation-delay: 0.5s; }
     :host:hover .mark .bit { animation: jitter 0.15s linear infinite; }

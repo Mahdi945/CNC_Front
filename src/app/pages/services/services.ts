@@ -85,7 +85,7 @@ import { CtaBanner } from '../../shared/cta-banner';
     .num { position: absolute; top: -22px; inset-inline-start: -14px; font-family: var(--font-display); font-weight: 700; font-size: 4.2rem;
       line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--accent); opacity: .9; }
     .credit { position: absolute; inset: auto 14px 12px auto; max-width: calc(100% - 28px); padding: 4px 10px; border-radius: 99px;
-      background: rgb(3 7 14 / .6); color: rgb(255 255 255 / .85); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      background: rgb(3 7 14 / .6); color: rgb(255 255 255 / .85); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     [dir='rtl'] .credit { inset: auto auto 12px 14px; }
     .credit a:hover { text-decoration: underline; }
     .body { display: grid; gap: 18px; justify-items: start; }

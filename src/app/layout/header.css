@@ -288,3 +288,16 @@
     display: none;
   }
 }
+
+/* Very small phones: slightly smaller buttons so the menu button is never cut off */
+@media (max-width: 380px) {
+  .tools .icon-btn,
+  .burger {
+    width: 38px;
+    height: 38px;
+  }
+  .lang-btn {
+    padding: 0;
+    justify-content: center;
+  }
+}

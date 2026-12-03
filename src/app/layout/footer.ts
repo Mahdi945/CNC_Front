@@ -71,7 +71,7 @@ import { Logo } from '../shared/logo';
     .contact app-icon { color: var(--accent); margin-top: 3px; }
     .bottom { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px;
       padding-block: 24px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
-    .admin { display: inline-flex; align-items: center; gap: 6px; --icon-size: 14px; opacity: .7; }
+    .admin { display: inline-flex; align-items: center; gap: 6px; padding-block: 6px; --icon-size: 14px; opacity: .7; }
     .admin:hover { opacity: 1; color: var(--text); }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .bottom { flex-direction: column; text-align: center; padding-bottom: 96px; } }

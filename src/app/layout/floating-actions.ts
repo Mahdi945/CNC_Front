@@ -37,6 +37,7 @@ import { Icon } from '../shared/icon';
       opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; pointer-events: none; box-shadow: var(--shadow); }
     .wa:hover .tip { opacity: 1; transform: none; }
     @media (max-width: 700px) { .call { display: grid; } .fab { width: 54px; height: 54px; } .tip { display: none; } }
+    @media (max-width: 400px) { :host { inset-inline-end: 14px; gap: 10px; } .fab { width: 48px; height: 48px; --icon-size: 24px; } .call { --icon-size: 21px; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

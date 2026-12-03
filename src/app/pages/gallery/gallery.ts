@@ -103,7 +103,7 @@ type Filter = 'all' | GalleryCategory;
     .cat-img:hover img { transform: scale(1.05); }
     .cat figcaption { display: grid; gap: 2px; padding-inline: 4px; }
     .cat figcaption strong { font-size: .95rem; }
-    .cat figcaption a { color: var(--muted); font-size: .78rem; }
+    .cat figcaption a { justify-self: start; padding-block: 4px; color: var(--muted); font-size: .8rem; }
     .cat figcaption a:hover { color: var(--accent); text-decoration: underline; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
