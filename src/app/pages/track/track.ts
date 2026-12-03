@@ -7,7 +7,8 @@ import { Icon, IconName } from '../../shared/icon';
 import type { Dict } from '../../core/i18n/fr';
 import { Analytics } from '../../core/analytics.service';
 
-const FLOW: RequestStatus[] = ['new', 'scheduled', 'in_progress', 'done'];
+/** Progress line: received, in progress (the label names the detail: visit planned, waiting for parts), finished */
+const FLOW: RequestStatus[] = ['new', 'in_progress', 'done'];
 const ICONS: Record<RequestStatus, IconName> = {
   new: 'inbox', scheduled: 'calendar-clock', in_progress: 'wrench', waiting_parts: 'package', done: 'circle-check', cancelled: 'ban',
 };
@@ -74,8 +75,8 @@ const ICONS: Record<RequestStatus, IconName> = {
               <ol class="flow">
                 @for (s of flow; track s; let i = $index) {
                   <li [class.done]="i < flowIndex()" [class.now]="i === flowIndex()">
-                    <span class="node"><app-icon [name]="icons[s]" /></span>
-                    <span class="lbl">{{ t().track.statuses[s] }}</span>
+                    <span class="node"><app-icon [name]="icons[stepDetail(s)]" /></span>
+                    <span class="lbl">{{ t().track.statuses[stepDetail(s)] }}</span>
                   </li>
                 }
               </ol>
@@ -162,7 +163,10 @@ const ICONS: Record<RequestStatus, IconName> = {
             <h2 class="h3">{{ t().track.history }}</h2>
             <ul class="history">
               @for (h of historyDesc(); track $index) {
-                <li><span class="hdot" [attr.data-status]="h.status"></span><strong>{{ t().track.statuses[h.status] }}</strong><span class="muted">{{ date(h.at, true) }}</span></li>
+                <li>
+                  <span class="hdot" [attr.data-status]="h.status"></span><strong>{{ t().track.statuses[h.status] }}</strong><span class="muted">{{ date(h.at, true) }}</span>
+                  @if (h.note) { <p class="hnote" dir="auto">{{ h.note }}</p> }
+                </li>
               }
             </ul>
           </article>
@@ -203,7 +207,7 @@ const ICONS: Record<RequestStatus, IconName> = {
     .visits .past .vtag { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
     dt { color: var(--muted); font-size: .85rem; }
     dd { margin: 2px 0 0; font-weight: 650; }
-    .flow { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
+    .flow { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; list-style: none; }
     .flow li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; color: var(--muted); font-size: .88rem; font-weight: 600; }
     .flow li::before { content: ''; position: absolute; top: 22px; inset-inline: -50% 50%; height: 3px; background: var(--border-strong); z-index: 0; }
     .flow li:first-child::before { display: none; }
@@ -216,6 +220,9 @@ const ICONS: Record<RequestStatus, IconName> = {
     @keyframes glow { 50% { box-shadow: 0 0 0 10px var(--accent-soft); } }
     .history { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .history li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    /* Message written for the customer at that step */
+    .hnote { flex-basis: 100%; margin: 0; margin-inline-start: 22px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2);
+      border-inline-start: 3px solid var(--accent); white-space: pre-line; line-height: 1.55; }
     .hdot { --c: var(--electric); width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
     .help { display: flex; gap: 8px; align-items: center; justify-content: center; }
     .help a { color: var(--accent); font-weight: 600; }
@@ -290,9 +297,14 @@ export class TrackPage {
 
   protected readonly flowIndex = computed(() => {
     const s = this.request()?.status;
-    if (s === 'waiting_parts') return FLOW.indexOf('in_progress');
+    if (s === 'scheduled' || s === 'waiting_parts') return FLOW.indexOf('in_progress');
     return s ? FLOW.indexOf(s) : -1;
   });
+  /** What a step of the progress line shows: the middle one says what is going on now (visit planned, waiting for parts) */
+  protected stepDetail(step: RequestStatus): RequestStatus {
+    const s = this.request()?.status;
+    return step === 'in_progress' && (s === 'scheduled' || s === 'waiting_parts') ? s : step;
+  }
   protected readonly historyDesc = computed(() => [...(this.request()?.history ?? [])].reverse());
   /** Visits on site; a visit counts as past 3 h after its time. A cancelled request keeps only the past ones. */
   protected readonly visitList = computed(() => {

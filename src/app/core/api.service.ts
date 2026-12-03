@@ -21,7 +21,8 @@ export interface PublicRequest {
   visits: Visit[];
   createdAt: string;
   updatedAt: string;
-  history: { status: RequestStatus; at: string }[];
+  /** note: the message written for the customer at that step ('' when none) */
+  history: { status: RequestStatus; at: string; note: string }[];
   /** allowed: the job is done and no review was sent yet */
   review?: { allowed: boolean; sent: boolean; rating: number | null };
 }

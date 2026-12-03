@@ -143,7 +143,7 @@
             @if (newStatus() === 'cancelled' && newStatus() !== r.status && notify()) {
               Motif de l’annulation <span class="muted">(envoyé au client)</span>
             } @else {
-              Message pour le client <span class="muted">(facultatif)</span>
+              Message pour le client <span class="muted">(facultatif · visible aussi sur sa page de suivi)</span>
             }
           </label>
           <textarea id="note" class="input" rows="3" maxlength="2000" [placeholder]="notePlaceholder()" [value]="note()" (input)="note.set(v($event))"

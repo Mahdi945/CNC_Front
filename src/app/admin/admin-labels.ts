@@ -11,7 +11,8 @@ export const STATUS: Record<RequestStatus, { label: string; icon: IconName }> = 
   done: { label: 'Terminée', icon: 'circle-check' },
   cancelled: { label: 'Annulée', icon: 'ban' },
 };
-export const STATUSES = Object.keys(STATUS) as RequestStatus[];
+/** Statuses that can be chosen. Not 'new': a request starts "in progress" (old history entries still read "Nouvelle"). */
+export const STATUSES = (Object.keys(STATUS) as RequestStatus[]).filter((s) => s !== 'new');
 
 export const URGENCY: Record<string, { label: string; icon: IconName }> = {
   normal: { label: 'Normale', icon: 'clock' },
