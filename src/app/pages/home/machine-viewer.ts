@@ -87,6 +87,17 @@ export class MachineViewer implements OnDestroy {
         coarse || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 ? 'low' : 'high';
 
       let started = false;
+      // Building the scene takes a few heavy moments: never during a scroll, never while the hero is off screen
+      let lastScroll = 0;
+      const onScroll = () => (lastScroll = performance.now());
+      addEventListener('scroll', onScroll, { passive: true });
+      let calmTimer: ReturnType<typeof setTimeout> | undefined;
+      const whenCalm = (run: () => void) => {
+        const r = canvas.getBoundingClientRect();
+        const onScreen = r.bottom > 0 && r.top < innerHeight;
+        if (onScreen && performance.now() - lastScroll > 700) run();
+        else calmTimer = setTimeout(() => whenCalm(run), 400);
+      };
       // Not "scroll", and not any mouse move on the page: building the scene while the visitor starts reading
       // or scrolling would make the page stutter. Pointing at the 3D area, a click or a key press shows intent.
       const events = ['pointerdown', 'keydown'] as const;
@@ -94,6 +105,11 @@ export class MachineViewer implements OnDestroy {
       const start = () => {
         if (started || this.destroyed) return;
         started = true;
+        whenCalm(build);
+      };
+      const build = () => {
+        if (this.destroyed) return;
+        removeEventListener('scroll', onScroll);
         events.forEach((e) => removeEventListener(e, start));
         canvas.removeEventListener('pointerenter', start);
         clearTimeout(timer);
@@ -129,6 +145,8 @@ export class MachineViewer implements OnDestroy {
       };
       document.readyState === 'complete' ? afterLoad() : addEventListener('load', afterLoad, { once: true });
       this.cleanup = () => {
+        removeEventListener('scroll', onScroll);
+        clearTimeout(calmTimer);
         events.forEach((e) => removeEventListener(e, start));
         canvas.removeEventListener('pointerenter', start);
         clearTimeout(timer);

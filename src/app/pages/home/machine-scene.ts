@@ -118,7 +118,8 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   // ---------- Renderer, scene, camera ----------
   const low = options.quality === 'low';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, alpha: true, powerPreference: low ? 'default' : 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1.25 : 1.5));
+  let pixelRatio = Math.min(window.devicePixelRatio, low ? 1.25 : 1.5);
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Checking each shader for errors forces the page to wait for the GPU compiler (frozen frames): skip it
   renderer.debug.checkShaderErrors = false;
@@ -127,7 +128,7 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   renderer.shadowMap.type = THREE.PCFShadowMap; // (PCFSoft is deprecated: three switches it to PCF on the first frame and recompiles every shader)
   // Shadows are refreshed every other frame (every third on "low"): the machine moves slowly
   renderer.shadowMap.autoUpdate = false;
-  const shadowEvery = low ? 3 : 2;
+  let shadowEvery = low ? 3 : 2;
   let frameCount = 0;
 
   const scene = new THREE.Scene();
@@ -574,9 +575,11 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   controls.addEventListener('start', () => (lastInteraction = Infinity));
   controls.addEventListener('end', () => (lastInteraction = performance.now() / 1000));
   controls.addEventListener('change', () => options.reducedMotion && render());
+  // The canvas position is read once, not on every mouse move (a layout read during scrolling costs a frame)
+  let rect: DOMRect | null = null;
   const onPointer = (e: PointerEvent) => {
-    const r = canvas.getBoundingClientRect();
-    pointerX = ((e.clientX - r.left) / r.width) * 2 - 1;
+    rect ??= canvas.getBoundingClientRect();
+    if (rect.width) pointerX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   };
   window.addEventListener('pointermove', onPointer, { passive: true });
 
@@ -592,6 +595,7 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
 
   // ---------- Size, visibility, loop ----------
   const resize = () => {
+    rect = null;
     const { clientWidth: w, clientHeight: h } = canvas.parentElement ?? canvas;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
@@ -609,10 +613,50 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
   };
   let last = performance.now();
   let ready = false;
-  const minFrameMs = low ? 1000 / 30 - 2 : 0;
+  // About 60 fps at most (30 on "low"): a 120/144 Hz screen would otherwise draw the scene twice as often for nothing.
+  // The margin keeps every frame on 60-90 Hz screens (a strict 16.7 ms would skip every other one at 72 Hz)
+  let targetMs = 1000 / (low ? 30 : 60);
+  let minFrameMs = targetMs * 0.75;
+
+  // While the page scrolls, the scene holds still (the last image stays on screen):
+  // the computer gives all its power to the scroll, and the machine moves on as soon as the scroll stops
+  let scrolling = false;
+  let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+  const onScroll = () => {
+    scrolling = true;
+    rect = null;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => (scrolling = false), 160);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Automatic quality: if this computer cannot keep the pace, draw fewer pixels and fewer shadows
+  let level = low ? 1 : 0;
+  let slowSum = 0;
+  let slowCount = 0;
+  const adapt = (interval: number) => {
+    if (level >= 2 || interval > 200) return; // a pause (tab switch, scroll) is not slowness
+    slowSum += interval;
+    if (++slowCount < 60) return;
+    const average = slowSum / slowCount;
+    slowSum = slowCount = 0;
+    if (average < targetMs * 1.4) return; // below ~43 fps (or ~21 on "low") for a whole second: lighten
+    level++;
+    pixelRatio = level === 1 ? Math.min(pixelRatio, 1) : 0.75;
+    shadowEvery = level === 1 ? 3 : 4;
+    if (level === 2) minFrameMs = (targetMs = 1000 / 30) * 0.75;
+    renderer.setPixelRatio(pixelRatio);
+    resize();
+  };
+
   const frame = () => {
     const now = performance.now();
-    if (now - last < minFrameMs) return; // 30 fps cap on "low"
+    if (scrolling) {
+      last = now; // no jump when the scene starts again
+      return;
+    }
+    if (now - last < minFrameMs) return;
+    if (ready) adapt(now - last);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     step(dt);
@@ -681,6 +725,8 @@ export function createMachineScene(canvas: HTMLCanvasElement, options: SceneOpti
       io.disconnect();
       document.removeEventListener('visibilitychange', updateLoop);
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(scrollTimer);
       controls.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.Sprite) {
