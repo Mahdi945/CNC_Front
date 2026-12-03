@@ -6,6 +6,12 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "projet-murex-delta.vercel.app" }],
+      "destination": "https://cnc-service-tunisie.vercel.app/:path*",
+      "permanent": true
+    },
+    {
       "source": "/",
       "destination": "/fr",
       "permanent": false

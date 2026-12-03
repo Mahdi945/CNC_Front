@@ -4,7 +4,7 @@
  */
 export const SITE = {
   /** Public address of the website, without trailing slash. Change it when you have your own domain. */
-  url: 'https://projet-murex-delta.vercel.app',
+  url: 'https://cnc-service-tunisie.vercel.app',
   name: 'CNC Service',
   owner: 'Mongi Bey',
   phoneDisplay: '+216 98 209 018',
