@@ -39,6 +39,7 @@ export const PAGES = [
   { path: 'services', key: 'services' },
   { path: 'realisations', key: 'work' },
   { path: 'a-propos', key: 'about' },
+  { path: 'contact', key: 'contact' },
   { path: 'demande', key: 'request' },
   { path: 'suivi', key: 'track' },
 ] as const;

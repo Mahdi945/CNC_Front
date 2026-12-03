@@ -33,8 +33,8 @@ export class Header {
   protected readonly links = [
     { path: '', key: 'home', exact: true },
     { path: 'services', key: 'services', exact: false },
-    { path: 'realisations', key: 'work', exact: false },
     { path: 'a-propos', key: 'about', exact: false },
+    { path: 'contact', key: 'contact', exact: false },
     { path: 'suivi', key: 'track', exact: false },
   ] as const;
 

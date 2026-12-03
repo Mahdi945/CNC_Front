@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { I18n } from '../core/i18n/i18n.service';
 import { SITE } from '../core/site';
@@ -14,8 +14,10 @@ import { Spotlight } from './spotlight';
     <section class="section" id="contact">
       <div class="container grid">
         <div appReveal>
-          <p class="eyebrow">{{ t().contact.eyebrow }}</p>
-          <h2 class="h2">{{ t().contact.title }}</h2>
+          @if (heading()) {
+            <p class="eyebrow">{{ t().contact.eyebrow }}</p>
+            <h2 class="h2">{{ t().contact.title }}</h2>
+          }
           <div class="cards">
             <a class="card card--hover item" appSpotlight [href]="'tel:' + site.phone">
               <span class="icon-tile"><app-icon name="phone" /></span>
@@ -59,10 +61,12 @@ import { Spotlight } from './spotlight';
   `,
   styles: `
     .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 64px); align-items: stretch; }
-    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }
+    /* Two cards per row only when each gets enough room (phone numbers never break) */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; margin-top: 32px; }
     .item { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: var(--radius); overflow: hidden; }
     .item small { display: block; color: var(--muted); font-size: .8rem; }
     .item strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
+    .item strong.ltr { white-space: nowrap; }
     .item.wide { grid-column: 1 / -1; }
     .icon-tile { width: 46px; height: 46px; --icon-size: 22px; flex: none; }
     .icon-tile.wa { background: rgb(37 211 102 / .14); color: #25d366; }
@@ -76,11 +80,12 @@ import { Spotlight } from './spotlight';
     .place { font-family: var(--font-display); font-weight: 650; font-size: 1.15rem; }
     @keyframes bob { 50% { transform: translateY(-6px); } }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactSection {
+  /** Show the eyebrow and title (hidden on the contact page, whose hero already says it) */
+  readonly heading = input(true);
   protected readonly t = inject(I18n).t;
   protected readonly site = SITE;
   protected readonly showMap = signal(false);

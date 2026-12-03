@@ -29,6 +29,7 @@ import { Logo } from '../shared/logo';
           <a [routerLink]="i18n.link('services')">{{ t().nav.services }}</a>
           <a [routerLink]="i18n.link('realisations')">{{ t().nav.work }}</a>
           <a [routerLink]="i18n.link('a-propos')">{{ t().nav.about }}</a>
+          <a [routerLink]="i18n.link('contact')">{{ t().nav.contact }}</a>
           <a [routerLink]="i18n.link('demande')">{{ t().nav.cta }}</a>
           <a [routerLink]="i18n.link('suivi')">{{ t().nav.track }}</a>
         </nav>

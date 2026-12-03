@@ -8,6 +8,7 @@ export const en: Dict = {
     services: 'Services',
     work: 'Our work',
     about: 'About',
+    contact: 'Contact',
     track: 'Track a request',
     cta: 'Report a breakdown',
     menu: 'Open menu',
@@ -235,6 +236,8 @@ export const en: Dict = {
   contact: {
     eyebrow: 'Contact',
     title: 'Let’s talk about your machine',
+    pageLead: 'A question, a quote or a breakdown? Call, message us on WhatsApp or by e-mail: Mongi Bey answers you directly.',
+    quick: 'Fast answers by phone and WhatsApp',
     phone: 'Phone',
     email: 'E-mail',
     address: 'Address',
@@ -376,6 +379,10 @@ export const en: Dict = {
     about: {
       title: 'About Mongi Bey and CNC Service',
       description: '15+ years of CNC maintenance experience. One point of contact from diagnosis to restart, based in Bir El Bey (Ben Arous, Tunisia).',
+    },
+    contact: {
+      title: 'Contact: phone, WhatsApp and address | CNC Service',
+      description: 'Contact Mongi Bey for the repair or maintenance of your CNC and industrial machines: phone, WhatsApp, e-mail, Bir El Bey (Ben Arous), Tunisia.',
     },
     request: {
       title: 'Report a machine breakdown | CNC Service',

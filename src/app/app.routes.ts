@@ -15,6 +15,7 @@ const pages: Routes = [
   { path: 'services', data: { page: 'services', path: 'services' }, loadComponent: () => import('./pages/services/services').then((m) => m.ServicesPage) },
   { path: 'realisations', data: { page: 'work', path: 'realisations' }, loadComponent: () => import('./pages/gallery/gallery').then((m) => m.GalleryPage) },
   { path: 'a-propos', data: { page: 'about', path: 'a-propos' }, loadComponent: () => import('./pages/about/about').then((m) => m.AboutPage) },
+  { path: 'contact', data: { page: 'contact', path: 'contact' }, loadComponent: () => import('./pages/contact/contact').then((m) => m.ContactPage) },
   { path: 'demande', data: { page: 'request', path: 'demande' }, loadComponent: () => import('./pages/request/request').then((m) => m.RequestPage) },
   { path: 'suivi', data: { page: 'track', path: 'suivi' }, loadComponent: () => import('./pages/track/track').then((m) => m.TrackPage) },
   { path: '**', data: { page: 'notFound' }, loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound) },

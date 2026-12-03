@@ -7,6 +7,7 @@ export const fr = {
     services: 'Services',
     work: 'Réalisations',
     about: 'À propos',
+    contact: 'Contact',
     track: 'Suivre une demande',
     cta: 'Signaler une panne',
     menu: 'Ouvrir le menu',
@@ -235,6 +236,8 @@ export const fr = {
   contact: {
     eyebrow: 'Contact',
     title: 'Parlons de votre machine',
+    pageLead: 'Une question, un devis ou une panne ? Appelez, écrivez sur WhatsApp ou par e-mail : Mongi Bey vous répond directement.',
+    quick: 'Réponse rapide par téléphone et WhatsApp',
     phone: 'Téléphone',
     email: 'E-mail',
     address: 'Adresse',
@@ -376,6 +379,10 @@ export const fr = {
     about: {
       title: 'À propos de Mongi Bey et CNC Service',
       description: 'Plus de 15 ans d’expérience en maintenance CNC. Un interlocuteur unique, du diagnostic à la remise en production, basé à Bir El Bey (Ben Arous).',
+    },
+    contact: {
+      title: 'Contact : téléphone, WhatsApp et adresse | CNC Service',
+      description: 'Contactez Mongi Bey pour la réparation ou la maintenance de vos machines CNC et industrielles : téléphone, WhatsApp, e-mail, Bir El Bey (Ben Arous), Tunisie.',
     },
     request: {
       title: 'Signaler une panne de machine | CNC Service',
