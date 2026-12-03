@@ -636,6 +636,35 @@ textarea.input {
   transform: translateY(20px) scale(0.97);
 }
 
+/* Page heads (services, about): the content rises in on arrival, one part after the other, like the home hero */
+.hero-enter > * {
+  animation: hero-rise 0.9s var(--ease) both;
+}
+
+.hero-enter > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.hero-enter > :nth-child(3) {
+  animation-delay: 0.22s;
+}
+
+.hero-enter > :nth-child(n + 4) {
+  animation-delay: 0.32s;
+}
+
+/* A head inside a head (about: text block, then portrait) */
+.hero-enter > .hero-enter {
+  animation: none;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 /* ---------- Animations ---------- */
 @keyframes spin {
   to {
@@ -645,18 +674,6 @@ textarea.input {
 
 .spin {
   animation: spin 0.9s linear infinite;
-}
-
-/* Expanding ring: animate a pseudo-element's transform/opacity (composited, no repaint) */
-@keyframes pulse-ring {
-  from {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  to {
-    transform: scale(1.6);
-    opacity: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

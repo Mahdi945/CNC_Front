@@ -7,19 +7,17 @@ import { Seo } from '../core/seo.service';
 import { PageKey } from '../core/site';
 import { Header } from './header';
 import { Footer } from './footer';
-import { FloatingActions } from './floating-actions';
 
-/** Shell of every public page: header, page, footer, floating buttons. Also keeps SEO tags in sync. */
+/** Shell of every public page: header, page, footer. Also keeps SEO tags in sync. */
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, Header, Footer, FloatingActions],
+  imports: [RouterOutlet, Header, Footer],
   template: `
     <app-header />
     <main id="main" tabindex="-1">
       <router-outlet />
     </main>
     <app-footer />
-    <app-floating-actions />
   `,
   styles: `main { display: block; min-height: 70vh; outline: none; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,

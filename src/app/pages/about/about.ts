@@ -12,13 +12,13 @@ import { CtaBanner } from '../../shared/cta-banner';
   imports: [Icon, Reveal, Spotlight, CtaBanner],
   template: `
     <header class="page-hero bg-grid">
-      <div class="container hero">
-        <div appReveal revealFrom="start">
+      <div class="container hero hero-enter">
+        <div class="hero-enter">
           <p class="eyebrow">{{ t().about.eyebrow }}</p>
           <h1 class="h1">{{ t().about.title }}</h1>
           <p class="lead">{{ t().about.teaser }}</p>
         </div>
-        <figure class="portrait" appReveal="1" revealFrom="end">
+        <figure class="portrait">
           <img [src]="src(portrait, 800)" [srcset]="srcset(portrait)" sizes="(max-width: 900px) 90vw, 440px"
             [alt]="t().about.portraitCaption" width="800" height="1000" fetchpriority="high" />
           <figcaption><strong>{{ site.owner }}</strong><span>{{ t().home.signature }}</span></figcaption>

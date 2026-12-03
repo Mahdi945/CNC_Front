@@ -12,7 +12,7 @@ import { CtaBanner } from '../../shared/cta-banner';
   imports: [RouterLink, Icon, Reveal, Spotlight, CtaBanner],
   template: `
     <header class="page-hero bg-grid">
-      <div class="container">
+      <div class="container hero-enter">
         <p class="eyebrow">{{ t().servicesSection.eyebrow }}</p>
         <h1 class="h1">{{ t().servicesSection.title }}</h1>
         <p class="lead intro">{{ t().servicesSection.lead }}</p>
