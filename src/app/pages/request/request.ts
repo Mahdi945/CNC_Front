@@ -96,6 +96,9 @@ export class RequestPage implements OnDestroy {
   protected readonly progress = signal(0);
   protected readonly serverError = signal<ErrorKey | null>(null);
   protected readonly result = signal<string | null>(null);
+  /** When the request was sent (printed on the picture of the tracking number) */
+  private sentAt = new Date();
+  protected readonly imageState = signal<'idle' | 'working' | 'saved'>('idle');
   protected readonly copied = signal(false);
   /** The success window (the success panel stays behind it with the tracking code) */
   protected readonly successOpen = signal(false);
@@ -272,6 +275,8 @@ export class RequestPage implements OnDestroy {
         if (event.type === HttpEventType.UploadProgress && event.total) this.progress.set(event.loaded / event.total);
         if (event.type === HttpEventType.Response) {
           this.result.set(event.body?.trackingCode ?? null);
+          this.sentAt = new Date();
+          this.imageState.set('idle');
           this.sending.set(false);
           this.successOpen.set(true);
           this.tracker.event('form_sent');
@@ -332,6 +337,35 @@ export class RequestPage implements OnDestroy {
       setTimeout(() => this.copied.set(false), 2000);
     } catch {
       /* clipboard not available */
+    }
+  }
+
+  /** Picture of the tracking number, saved to the phone's gallery (share sheet) or downloaded */
+  protected async saveCodeImage(code: string): Promise<void> {
+    if (this.imageState() === 'working') return;
+    this.imageState.set('working');
+    const t = this.t();
+    const s = t.request.success;
+    const machine = this.f.machineCategory();
+    const when = this.sentAt.toLocaleString(this.i18n.locale(), { dateStyle: 'long', timeStyle: 'short', hourCycle: 'h23', timeZone: 'Africa/Tunis' });
+    try {
+      const { drawCodeImage, saveImage } = await import('./code-image');
+      const blob = await drawCodeImage({
+        code,
+        rtl: t.meta.dir === 'rtl',
+        title: s.imageTitle,
+        label: s.code,
+        date: `${s.imageDate} ${when}`,
+        details: [machine ? t.machines[machine].name : '', this.f.company().trim()].filter(Boolean).join(' · '),
+        hint: s.imageHint,
+        trackUrl: `${SITE.url.replace(/^https?:\/\//, '')}/${this.i18n.lang()}/suivi`,
+        help: s.imageHelp,
+      });
+      const done = await saveImage(blob, `${code}.png`);
+      this.imageState.set(done ? 'saved' : 'idle');
+      if (done) setTimeout(() => this.imageState() === 'saved' && this.imageState.set('idle'), 2500);
+    } catch {
+      this.imageState.set('idle');
     }
   }
 

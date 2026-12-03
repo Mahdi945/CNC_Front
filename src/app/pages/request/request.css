@@ -511,6 +511,13 @@ app-modal .code-box strong {
   background: var(--accent-soft);
 }
 
+.code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 .code-box small {
   color: var(--text-2);
 }

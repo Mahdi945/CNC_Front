@@ -18,9 +18,15 @@
           <div class="code-box">
             <small>{{ t().request.success.code }}</small>
             <strong class="ltr">{{ code }}</strong>
-            <button type="button" class="btn btn--sm" (click)="copy(code)">
-              <app-icon [name]="copied() ? 'check' : 'copy'" />{{ copied() ? t().request.success.copied : t().request.success.copy }}
-            </button>
+            <div class="code-actions">
+              <button type="button" class="btn btn--sm" (click)="copy(code)">
+                <app-icon [name]="copied() ? 'check' : 'copy'" />{{ copied() ? t().request.success.copied : t().request.success.copy }}
+              </button>
+              <button type="button" class="btn btn--sm" (click)="saveCodeImage(code)" [disabled]="imageState() === 'working'">
+                <app-icon [name]="imageState() === 'saved' ? 'check' : imageState() === 'working' ? 'loader' : 'download'" [class.spin]="imageState() === 'working'" />
+                {{ imageState() === 'saved' ? t().request.success.saved : t().request.success.saveImage }}
+              </button>
+            </div>
           </div>
           <p class="muted small">{{ t().request.success.email }}</p>
           <div class="success-actions">
@@ -260,9 +266,15 @@
     <div class="code-box">
       <small>{{ t().request.success.code }}</small>
       <strong class="ltr">{{ code }}</strong>
-      <button type="button" class="btn btn--sm" (click)="copy(code)">
-        <app-icon [name]="copied() ? 'check' : 'copy'" />{{ copied() ? t().request.success.copied : t().request.success.copy }}
-      </button>
+      <div class="code-actions">
+        <button type="button" class="btn btn--sm" (click)="copy(code)">
+          <app-icon [name]="copied() ? 'check' : 'copy'" />{{ copied() ? t().request.success.copied : t().request.success.copy }}
+        </button>
+        <button type="button" class="btn btn--sm" (click)="saveCodeImage(code)" [disabled]="imageState() === 'working'">
+          <app-icon [name]="imageState() === 'saved' ? 'check' : imageState() === 'working' ? 'loader' : 'download'" [class.spin]="imageState() === 'working'" />
+          {{ imageState() === 'saved' ? t().request.success.saved : t().request.success.saveImage }}
+        </button>
+      </div>
     </div>
     <p class="muted small">{{ t().request.success.email }}</p>
   }

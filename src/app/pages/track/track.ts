@@ -48,7 +48,7 @@ const ICONS: Record<RequestStatus, IconName> = {
         }
 
         @if (request(); as r) {
-          <article class="card result" aria-live="polite">
+          <article class="card result" id="resultat" aria-live="polite">
             <div class="result-head">
               <div>
                 <small class="muted">{{ t().track.code }}</small>
@@ -166,7 +166,7 @@ const ICONS: Record<RequestStatus, IconName> = {
     .narrow { max-width: 820px; display: grid; gap: 20px; }
     .search { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 14px; align-items: end; padding: 24px; }
     .mono, .code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: .06em; }
-    .result { padding: clamp(22px, 4vw, 36px); display: grid; gap: 24px; animation: up .5s var(--ease); }
+    .result { scroll-margin-top: 96px; padding: clamp(22px, 4vw, 36px); display: grid; gap: 24px; animation: up .5s var(--ease); }
     @keyframes up { from { opacity: 0; transform: translateY(16px); } }
     .result-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .code { display: block; font-size: 1.7rem; }
@@ -307,10 +307,11 @@ export class TrackPage {
         this.searchedContact = contact;
         this.loading.set(false);
         this.tracker.event('track');
-        // Opened from the "leave a review" e-mail button (#avis): go straight to the form
-        if (r.review?.allowed && this.doc.defaultView?.location.hash === '#avis') {
-          setTimeout(() => this.doc.getElementById('avis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-        }
+        // Bring the result into view once it is drawn; from the "leave a review" e-mail button (#avis),
+        // go straight to the review form
+        const target = r.review?.allowed && this.doc.defaultView?.location.hash === '#avis' ? 'avis' : 'resultat';
+        const smooth = !this.doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => this.doc.getElementById(target)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }), 120);
       },
       error: (e: HttpErrorResponse) => {
         this.request.set(null);

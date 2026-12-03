@@ -395,6 +395,12 @@ export const fr = {
       email: 'Une confirmation a été envoyée à votre adresse e-mail.',
       track: 'Suivre ma demande',
       again: 'Nouvelle demande',
+      saveImage: 'Enregistrer en image',
+      saved: 'Image enregistrée',
+      imageTitle: 'Demande d’intervention',
+      imageDate: 'Envoyée le',
+      imageHint: 'Gardez ce numéro : avec l’e-mail ou le téléphone de la demande, il permet de suivre l’avancement sur',
+      imageHelp: 'Une question ?',
     },
     aside: {
       title: 'Urgent ?',
@@ -450,7 +456,7 @@ export const fr = {
 
   footer: {
     tagline: 'Réparation, maintenance et programmation de machines CNC et industrielles en Tunisie.',
-    zone: 'Intervention sur site dans toute la Tunisie : Tunis, Ariana, Ben Arous, Manouba, Nabeul, Zaghouan, Bizerte, Béja, Sousse, Monastir, Mahdia, Sfax, Kairouan, Gabès…',
+    zone: 'Intervention sur site dans toute la Tunisie',
     navTitle: 'Navigation',
     servicesTitle: 'Services',
     contactTitle: 'Contact',

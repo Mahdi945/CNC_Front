@@ -395,6 +395,12 @@ export const en: Dict = {
       email: 'A confirmation has been sent to your e-mail address.',
       track: 'Track my request',
       again: 'New request',
+      saveImage: 'Save as image',
+      saved: 'Image saved',
+      imageTitle: 'Service request',
+      imageDate: 'Sent on',
+      imageHint: 'Keep this number: with the e-mail or phone used in the request, it lets you follow the progress on',
+      imageHelp: 'Any question?',
     },
     aside: {
       title: 'Urgent?',
@@ -450,7 +456,7 @@ export const en: Dict = {
 
   footer: {
     tagline: 'Repair, maintenance and programming of CNC and industrial machines in Tunisia.',
-    zone: 'On-site service across Tunisia: Tunis, Ariana, Ben Arous, Manouba, Nabeul, Zaghouan, Bizerte, Béja, Sousse, Monastir, Mahdia, Sfax, Kairouan, Gabès…',
+    zone: 'On-site service anywhere in Tunisia',
     navTitle: 'Navigation',
     servicesTitle: 'Services',
     contactTitle: 'Contact',
