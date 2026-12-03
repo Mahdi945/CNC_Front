@@ -24,6 +24,10 @@
     {
       "source": "/admin/:path*",
       "destination": "/index.csr.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/404.html"
     }
   ],
   "headers": [
