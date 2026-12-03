@@ -5,7 +5,7 @@ import {
   Factory, Flame, Gauge, GraduationCap, HardHat, Inbox, Languages, Layers, LoaderCircle, LocateFixed, Lock, LogOut, Mail, MapPin,
   Menu, MessageCircle, Moon, Navigation, Package, Phone, PlugZap, RefreshCcw, Rotate3d, ScanLine, Search, Settings2, ShieldCheck,
   SlidersHorizontal, Sparkles, Stethoscope, Sun, Trash2, TriangleAlert, Truck, Upload, User, Users, Workflow, Wrench, X,
-  Zap, Star, Quote, HeartPulse, Globe, Smartphone, Monitor, Tablet, TrendingUp, TrendingDown, Building2, MousePointerClick, Filter,
+  Zap, Star, Quote, HeartPulse, Plus, Info, Globe, Smartphone, Monitor, Tablet, TrendingUp, TrendingDown, Building2, MousePointerClick, Filter,
   type IconNode,
 } from 'lucide';
 
@@ -53,7 +53,7 @@ const ICONS = {
   'chevron-right': ChevronRight, 'circle-check': CircleCheck, circuit: CircuitBoard, clipboard: ClipboardList,
   clock: Clock, cog: Cog, copy: Copy, cpu: Cpu, download: Download, drill: Drill, external: ExternalLink, eye: Eye, 'eye-off': EyeOff,
   factory: Factory, flame: Flame, gauge: Gauge, graduation: GraduationCap, 'hard-hat': HardHat, inbox: Inbox,
-  languages: Languages, layers: Layers, loader: LoaderCircle, locate: LocateFixed, lock: Lock, logout: LogOut, mail: Mail, 'map-pin': MapPin,
+  info: Info, plus: Plus, languages: Languages, layers: Layers, loader: LoaderCircle, locate: LocateFixed, lock: Lock, logout: LogOut, mail: Mail, 'map-pin': MapPin,
   menu: Menu, message: MessageCircle, moon: Moon, navigation: Navigation, package: Package, phone: Phone, plug: PlugZap, refresh: RefreshCcw,
   rotate3d: Rotate3d, scan: ScanLine, search: Search, settings: Settings2, shield: ShieldCheck, sliders: SlidersHorizontal,
   sparkles: Sparkles, stethoscope: Stethoscope, sun: Sun, trash: Trash2, alert: TriangleAlert, truck: Truck,

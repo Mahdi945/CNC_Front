@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import type { RequestStatus } from '../core/api.service';
+import type { RequestStatus, Visit } from '../core/api.service';
 import { NO_TRACK_KEY } from '../core/analytics.service';
 
 export interface AdminRequest {
@@ -32,7 +32,7 @@ export interface AdminRequest {
   preferredContact: 'phone' | 'whatsapp' | 'email';
   language: 'fr' | 'ar' | 'en';
   status: RequestStatus;
-  scheduledAt: string | null;
+  visits: Visit[];
   history: { status: RequestStatus; note: string; at: string }[];
   adminNotes: string;
   source: string;
@@ -179,7 +179,7 @@ export class AdminService {
 
   update(
     id: string,
-    body: { status?: RequestStatus; scheduledAt?: string | null; note?: string; adminNotes?: string; notifyCustomer?: boolean },
+    body: { status?: RequestStatus; visits?: Visit[]; note?: string; adminNotes?: string; notifyCustomer?: boolean },
   ): Observable<AdminRequest & { notification: Notification }> {
     return this.http.patch<AdminRequest & { notification: Notification }>(`${this.base}/admin/requests/${id}`, body);
   }

@@ -26,7 +26,7 @@ import { Hours } from './hours';
             </a>
             <a class="card card--hover item" appSpotlight [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener">
               <span class="icon-tile wa"><app-icon name="whatsapp" /></span>
-              <span><small>WhatsApp</small><strong class="ltr">{{ site.whatsappDisplay }}</strong></span>
+              <span><small>WhatsApp</small><strong class="ltr">{{ site.phoneDisplay }}</strong></span>
             </a>
             <a class="card card--hover item wide" appSpotlight [href]="'mailto:' + site.email">
               <span class="icon-tile"><app-icon name="mail" /></span>

@@ -176,10 +176,19 @@
 }
 
 /* List */
+/* Not clipped: the filter drop-downs open over the list; the table keeps the rounded bottom corners */
 .list-panel {
   margin-top: 16px;
   padding: 0;
+}
+
+.list-panel .table:last-child,
+.list-panel .table:has(+ .pager) {
   overflow: hidden;
+}
+
+.list-panel .table:last-child {
+  border-radius: 0 0 17px 17px;
 }
 
 .tabs {
@@ -227,7 +236,7 @@
 
 .filters {
   display: grid;
-  grid-template-columns: 1fr 190px 210px;
+  grid-template-columns: 1fr 210px 230px;
   gap: 10px;
   padding: 16px;
 }

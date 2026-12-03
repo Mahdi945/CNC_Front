@@ -146,7 +146,7 @@ export async function drawCodeImage(d: CodeImage): Promise<Blob> {
   ltr(ctx, () => {
     ctx.fillStyle = TEXT;
     ctx.font = `700 30px ${BODY}`;
-    ctx.fillText(`☎ ${SITE.phoneDisplay}   ·   WhatsApp ${SITE.whatsappDisplay}`, W / 2, 1312);
+    ctx.fillText(`☎ / WhatsApp ${SITE.phoneDisplay}`, W / 2, 1312);
   });
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), 'image/png'));

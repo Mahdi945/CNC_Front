@@ -107,30 +107,65 @@
         <h2 class="panel-title">Mettre à jour</h2>
         <div class="status-grid" role="radiogroup" aria-label="Statut">
           @for (s of STATUSES; track s) {
-            <button type="button" class="st" role="radio" [attr.aria-checked]="newStatus() === s" [class.on]="newStatus() === s" [attr.data-s]="s" (click)="newStatus.set(s)">
+            <button type="button" class="st" role="radio" [attr.aria-checked]="newStatus() === s" [class.on]="newStatus() === s" [attr.data-s]="s" (click)="pickStatus(s)">
               <app-icon [name]="STATUS[s].icon" />{{ STATUS[s].label }}
             </button>
           }
         </div>
-        @if (newStatus() === 'scheduled' || r.scheduledAt || scheduledAt()) {
-          <div class="field">
-            <label for="when">Date et heure de l’intervention</label>
-            <input id="when" class="input" type="datetime-local" [value]="scheduledAt()" (input)="scheduledAt.set(v($event))" />
-            @if (r.scheduledAt && !scheduledAt()) { <small class="muted">La date prévue sera effacée.</small> }
-          </div>
-        }
+        <!-- Visits on site: a repair can take several (diagnosis, then fitting the part…) -->
         <div class="field">
-          <label for="note">Message pour le client <span class="muted">(facultatif)</span></label>
-          <textarea id="note" class="input" rows="3" placeholder="ex. Je passe vendredi matin avec la carte de remplacement." [value]="note()" (input)="note.set(v($event))"></textarea>
+          <span class="label" id="visits-label">Interventions sur site <span class="muted">(heure de Tunisie)</span></span>
+          @if (visits().length) {
+            <ol class="visits" aria-labelledby="visits-label">
+              @for (vi of visits(); track $index; let i = $index) {
+                <li class="visit" [class.past]="isPast(vi.at)">
+                  <span class="visit-n" aria-hidden="true">{{ i + 1 }}</span>
+                  <div class="visit-fields">
+                    <input class="input" type="datetime-local" [value]="vi.at" (input)="setDate(i, $event)"
+                      [class.invalid]="tried() && (badDate(vi) || isDuplicate(i))" [attr.aria-label]="'Date et heure de l’intervention ' + (i + 1)" />
+                    <input class="input" type="text" maxlength="120" [value]="vi.label" (input)="setLabel(i, v($event))"
+                      placeholder="Objet (facultatif) : diagnostic, montage de la pièce…" [attr.aria-label]="'Objet de l’intervention ' + (i + 1)" />
+                    @if (isPast(vi.at)) { <small class="muted">Passée</small> }
+                  </div>
+                  <button type="button" class="icon-btn" (click)="removeVisit(i)" [attr.aria-label]="'Retirer l’intervention ' + (i + 1)" title="Retirer">
+                    <app-icon name="trash" />
+                  </button>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted small none">Aucune intervention prévue.</p>
+          }
+          <button type="button" class="btn btn--sm add-visit" (click)="addVisit()"><app-icon name="plus" />Ajouter une intervention</button>
+        </div>
+        <div class="field">
+          <label for="note">
+            @if (newStatus() === 'cancelled' && newStatus() !== r.status && notify()) {
+              Motif de l’annulation <span class="muted">(envoyé au client)</span>
+            } @else {
+              Message pour le client <span class="muted">(facultatif)</span>
+            }
+          </label>
+          <textarea id="note" class="input" rows="3" maxlength="2000" [placeholder]="notePlaceholder()" [value]="note()" (input)="note.set(v($event))"
+            [class.invalid]="tried() && newStatus() === 'cancelled' && notify() && !note().trim()"></textarea>
         </div>
         <label class="check">
           <input type="checkbox" [checked]="notify()" (change)="notify.set($any($event.target).checked)" />
           <span>Prévenir le client par e-mail ({{ LANG_LABEL[r.language] }})</span>
         </label>
+        @if (hints().length) {
+          <ul class="form-notes" role="list">
+            @for (h of hints(); track h) { <li><app-icon name="info" /><span>{{ h }}</span></li> }
+          </ul>
+        }
+        @if (tried() && problems().length) {
+          <ul class="form-notes problems" role="alert">
+            @for (p of problems(); track p) { <li><app-icon name="alert" /><span>{{ p }}</span></li> }
+          </ul>
+        }
         <button class="btn btn--primary btn--block" type="button" (click)="save()" [disabled]="saving() || !changed()">
           <app-icon [name]="saving() ? 'loader' : 'check'" [class.spin]="saving()" />Enregistrer
         </button>
-        @if (saved(); as m) { <p class="saved" [class.warn]="!m.ok" [attr.role]="m.ok ? 'status' : 'alert'">{{ m.text }}</p> }
       </section>
 
       <!-- Customer -->
@@ -174,6 +209,33 @@
             <button type="button" class="btn btn--danger" (click)="remove()"><app-icon name="trash" />Supprimer définitivement</button>
           </div>
         }
+      </app-modal>
+
+      <!-- Saved (and the customer told, if asked) -->
+      <app-modal [open]="!!saved()" tone="success" title="Enregistré" (closed)="saved.set(null)">
+        @switch (saved()) {
+          @case ('sent') { <p>Le client a été prévenu par e-mail.</p> }
+          @case ('not-sent') { <p class="mail-warn">L’e-mail au client n’est pas parti : prévenez-le par téléphone.</p> }
+          @case ('mail-off') { <p class="mail-warn">Les e-mails ne sont pas activés sur le serveur : prévenez le client par téléphone.</p> }
+        }
+        <div actions>
+          <button type="button" class="btn btn--primary" (click)="saved.set(null)">OK</button>
+        </div>
+      </app-modal>
+
+      <!-- Nothing was saved -->
+      <app-modal [open]="!!saveError()" tone="error" title="La modification n’a pas été enregistrée" (closed)="saveError.set(null)">
+        @if (saveError() === 'network') {
+          <p>Le serveur n’a pas répondu : vérifiez la connexion internet. Ce que vous avez saisi est toujours là.</p>
+        } @else {
+          <p>Le serveur a refusé la modification : vérifiez les dates des interventions, puis enregistrez à nouveau. Ce que vous avez saisi est toujours là.</p>
+        }
+        <div actions>
+          @if (saveError() === 'network') {
+            <button type="button" class="btn btn--primary" (click)="retrySave()"><app-icon name="refresh" />Réessayer</button>
+          }
+          <button type="button" class="btn" [class.btn--primary]="saveError() !== 'network'" (click)="saveError.set(null)">Fermer</button>
+        </div>
       </app-modal>
     </div>
   </div>

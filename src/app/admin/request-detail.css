@@ -236,13 +236,12 @@ dd a {
   accent-color: var(--accent);
 }
 
-.saved {
-  color: var(--success);
+/* "Enregistré" window: the e-mail to the customer did not leave */
+.mail-warn {
+  color: var(--warning);
   font-weight: 600;
-  font-size: 0.9rem;
 }
 
-.saved.warn,
 .err {
   color: var(--danger);
 }
@@ -472,4 +471,104 @@ button.ph--msg:hover {
 
 .extra {
   margin: 12px 0 0;
+}
+
+/* ---------- Visits on site ---------- */
+.visits {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.visit-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 12px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.visit.past .visit-n {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.visit-fields {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.visit-fields .input {
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+.visit .icon-btn {
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.visit .icon-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.none {
+  margin: 0;
+}
+
+.add-visit {
+  justify-self: start;
+}
+
+/* What the chosen status still needs (red) or is worth knowing (neutral) */
+.form-notes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+
+.form-notes li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  --icon-size: 16px;
+}
+
+.form-notes app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--electric);
+}
+
+.form-notes.problems {
+  color: var(--danger);
+  font-weight: 550;
+}
+
+.form-notes.problems app-icon {
+  color: var(--danger);
 }

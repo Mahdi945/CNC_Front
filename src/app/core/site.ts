@@ -7,11 +7,11 @@ export const SITE = {
   url: 'https://cnc-service-tunisie.vercel.app',
   name: 'CNC Service',
   owner: 'Mongi Bey',
-  phoneDisplay: '+216 98 209 018',
-  phone: '+21698209018',
+  /** One number for calls and WhatsApp */
+  phoneDisplay: '+216 99 209 018',
+  phone: '+21699209018',
   whatsapp: '21699209018',
-  whatsappDisplay: '+216 99 209 018',
-  email: 'mongi.bey@gmail.com',
+  email: 'cncservice.tu@gmail.com',
   address: {
     street: 'Bir El Bey',
     locality: 'Hammam Lif',

@@ -28,6 +28,34 @@ export const fmtDate = (iso: string | null | undefined, time = true) =>
     ? new Date(iso).toLocaleString('fr-TN', { dateStyle: 'medium', ...(time ? { timeStyle: 'short', hourCycle: 'h23' } : {}), timeZone: 'Africa/Tunis' })
     : '—';
 
+/** Wall-clock time in Tunisia at instant t, written as if it were UTC (minute precision) */
+const TUNIS_PARTS = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Tunis', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+const tunisWall = (t: number) => {
+  const p = Object.fromEntries(TUNIS_PARTS.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+  return { y: p['year'], mo: p['month'], d: p['day'], h: p['hour'], mi: p['minute'] };
+};
+
+/** ISO date -> value for <input type="datetime-local">, in Tunisia's time whatever the computer's own zone */
+export const toTunisInput = (iso: string): string => {
+  const w = tunisWall(new Date(iso).getTime());
+  return `${w.y}-${w.mo}-${w.d}T${w.h}:${w.mi}`;
+};
+
+/** Value of <input type="datetime-local"> read as Tunisia's time -> timestamp; NaN when it is not a full date */
+export const fromTunisInput = (local: string): number => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(local);
+  if (!m) return NaN;
+  const asUtc = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  // Offset of Tunisia at that moment (UTC+1 today), from the browser's time-zone data
+  const offset = (t: number) => {
+    const w = tunisWall(t);
+    return Date.UTC(+w.y, +w.mo - 1, +w.d, +w.h, +w.mi) - Math.floor(t / 60e3) * 60e3;
+  };
+  return asUtc - offset(asUtc - offset(asUtc));
+};
+
 export const ago = (iso: string) => {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
   if (s < 60) return 'à l’instant';

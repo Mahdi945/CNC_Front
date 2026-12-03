@@ -4,10 +4,11 @@ import { Icon } from '../shared/icon';
 import { AdminRequest, AdminService, Filters, Page, Stats } from './admin.service';
 import { STATUS, STATUSES, URGENCY, ago, fmtDate, machineLabel } from './admin-labels';
 import { MACHINES } from '../core/content';
+import { FilterOption, FilterSelect } from './filter-select';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, FilterSelect],
   templateUrl: './dashboard.html',
   styleUrls: ['./admin-shell.css', './dashboard.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,8 +19,13 @@ export class Dashboard {
   protected readonly STATUS = STATUS;
   protected readonly STATUSES = STATUSES;
   protected readonly URGENCY = URGENCY;
-  protected readonly machines = MACHINES;
   protected readonly machineLabel = machineLabel;
+  protected readonly urgencyOptions: FilterOption[] = [
+    { value: 'normal', label: URGENCY['normal'].label, icon: URGENCY['normal'].icon, tone: 'electric' },
+    { value: 'urgent', label: URGENCY['urgent'].label, icon: URGENCY['urgent'].icon, tone: 'warning' },
+    { value: 'stopped', label: URGENCY['stopped'].label, icon: URGENCY['stopped'].icon, tone: 'danger' },
+  ];
+  protected readonly machineOptions: FilterOption[] = MACHINES.map((m) => ({ value: m.key, label: machineLabel(m.key), icon: m.icon }));
   protected readonly ago = ago;
   protected readonly fmtDate = fmtDate;
 

@@ -50,7 +50,7 @@ let nextId = 0;
       <a class="row row--wa" [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener" (click)="close()">
         <span class="tile"><app-icon name="whatsapp" /></span>
         <span class="txt">
-          <span class="label">WhatsApp <strong class="ltr">{{ site.whatsappDisplay }}</strong></span>
+          <span class="label">WhatsApp <strong class="ltr">{{ site.phoneDisplay }}</strong></span>
           <small>{{ t().contactMenu.waHint }}</small>
         </span>
       </a>

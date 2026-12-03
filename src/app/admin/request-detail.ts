@@ -3,20 +3,23 @@ import { Router, RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Icon } from '../shared/icon';
 import { RequestStatus } from '../core/api.service';
-import { AdminRequest, AdminService, Notification } from './admin.service';
+import { AdminRequest, AdminService } from './admin.service';
 import { MapTarget, accuracyLabel, addressQuery, isMapsUrl, mapsDirectionsUrl, mapsEmbedUrl, mapsOpenUrl, parsePoint } from '../shared/geo';
 import { Modal } from '../shared/modal';
-import { LANG_LABEL, STATUS, STATUSES, URGENCY, fmtDate, machineLabel, typeLabel } from './admin-labels';
+import { HttpErrorResponse } from '@angular/common/http';
+import { LANG_LABEL, STATUS, STATUSES, URGENCY, fmtDate, fromTunisInput, machineLabel, toTunisInput, typeLabel } from './admin-labels';
 
 /** Browsers (except Safari) cannot display HEIC photos: those are offered as a download instead. */
 const VIEWABLE = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** What the admin sees after saving, depending on what happened to the e-mail to the customer. */
-const SAVED_MESSAGE: Record<Notification, { text: string; ok: boolean }> = {
-  sent: { text: 'Enregistré — le client a été prévenu par e-mail.', ok: true },
-  none: { text: 'Enregistré.', ok: true },
-  disabled: { text: 'Enregistré, mais le client n’a PAS été prévenu : les e-mails ne sont pas configurés sur le serveur.', ok: false },
-  failed: { text: 'Enregistré, mais l’e-mail au client n’a pas pu partir. Prévenez-le par téléphone ou WhatsApp.', ok: false },
+/** Example message for the customer, by status */
+const NOTE_EXAMPLE: Record<RequestStatus, string> = {
+  new: 'ex. Bien reçu, je vous appelle demain matin.',
+  scheduled: 'ex. Je passe avec la carte de remplacement. Merci de prévoir l’accès à l’armoire.',
+  in_progress: 'ex. Diagnostic fait : la carte d’axe X est en cause.',
+  waiting_parts: 'ex. Carte commandée, livraison prévue sous 10 jours. Je vous rappelle dès réception.',
+  done: 'ex. Machine remise en marche et testée. Merci de votre confiance.',
+  cancelled: 'ex. Annulée à votre demande. N’hésitez pas à nous recontacter.',
 };
 
 type PhotoState = { url: string | null; failed: boolean; viewable: boolean };
@@ -64,11 +67,22 @@ export class RequestDetail {
 
   // Status update form
   protected readonly newStatus = signal<RequestStatus>('new');
-  protected readonly scheduledAt = signal('');
+  /**
+   * Visits on site being edited: date as in <input type="datetime-local">, in Tunisia's time.
+   * partial: the date field is half filled in (the browser then reports no value).
+   */
+  protected readonly visits = signal<{ at: string; label: string; partial?: boolean }[]>([]);
+  /** The empty line "Planifiée" opened by itself, taken away if another status is chosen */
+  private autoLine = false;
+  /** Save was pressed: the form now shows what is missing */
+  protected readonly tried = signal(false);
   protected readonly note = signal('');
   protected readonly notify = signal(true);
   protected readonly saving = signal(false);
-  protected readonly saved = signal<{ text: string; ok: boolean } | null>(null);
+  /** "Enregistré" window; says whether the customer was e-mailed ('none': no e-mail asked or nothing to tell) */
+  protected readonly saved = signal<'sent' | 'none' | 'not-sent' | 'mail-off' | null>(null);
+  /** The save failed: no answer (window with "Réessayer"), or the server refused what was sent */
+  protected readonly saveError = signal<'network' | 'refused' | null>(null);
   // Private notes
   protected readonly notes = signal('');
   protected readonly notesState = signal<'saved' | 'dirty' | 'saving' | 'error'>('saved');
@@ -143,23 +157,60 @@ export class RequestDetail {
     return target ? this.sanitizer.bypassSecurityTrustResourceUrl(mapsEmbedUrl(target, this.satellite())) : null;
   });
 
-  protected readonly dateChanged = computed(() => {
+  protected readonly visitsChanged = computed(() => {
     const r = this.req();
-    return !!r && this.scheduledAt() !== this.toLocalInput(r.scheduledAt);
+    const saved = (r?.visits ?? []).map((v) => ({ at: toTunisInput(v.at), label: v.label }));
+    const now = this.visits().map((v) => ({ at: v.partial ? '' : v.at, label: v.label.trim() }));
+    return !!r && JSON.stringify(now) !== JSON.stringify(saved);
   });
   protected readonly changed = computed(() => {
     const r = this.req();
-    return !!r && (this.newStatus() !== r.status || !!this.note().trim() || this.dateChanged());
+    return !!r && (this.newStatus() !== r.status || !!this.note().trim() || this.visitsChanged());
   });
+  /** Visits still to come (from 12 h ago: one entered late still counts) */
+  protected readonly upcoming = computed(() => this.visits().filter((v) => !this.badDate(v) && !this.isPast(v.at)).length);
+  /** The saved request had a visit to come */
+  private readonly savedUpcoming = computed(() => (this.req()?.visits ?? []).some((v) => !this.isPast(toTunisInput(v.at))));
 
-  private savedTimer?: ReturnType<typeof setTimeout>;
+  /** What each status needs before it can be saved; empty when all is right */
+  protected readonly problems = computed(() => {
+    const r = this.req();
+    if (!r) return [];
+    const s = this.newStatus();
+    const list: string[] = [];
+    if (this.visits().some((v) => this.badDate(v))) list.push('Indiquez la date et l’heure complètes de chaque intervention, ou retirez la ligne vide.');
+    const times = this.visits().filter((v) => !this.badDate(v)).map((v) => v.at);
+    if (new Set(times).size < times.length) list.push('Deux interventions ont la même date et heure : modifiez ou retirez l’une d’elles.');
+    // As on the server: when the request becomes "Planifiée", or when its visit to come is taken off.
+    // One already planned whose visit is simply over can still be saved (a message, a label).
+    if (s === 'scheduled' && !this.upcoming() && (s !== r.status || this.savedUpcoming()))
+      list.push('« Planifiée » : ajoutez la date de l’intervention à venir.');
+    if (s === 'cancelled' && s !== r.status && this.notify() && !this.note().trim())
+      list.push('Écrivez au client le motif de l’annulation, ou décochez « Prévenir le client ».');
+    return list;
+  });
+  /** Things worth a look, which do not block saving */
+  protected readonly hints = computed(() => {
+    const r = this.req();
+    if (!r) return [];
+    const s = this.newStatus();
+    const list: string[] = [];
+    const left = this.visits().filter((v) => !this.badDate(v) && fromTunisInput(v.at) > Date.now()).length;
+    if (s === 'scheduled' && s === r.status && !this.upcoming() && !this.savedUpcoming())
+      list.push('Plus aucune intervention à venir : ajoutez la prochaine, ou changez le statut.');
+    if ((s === 'done' || s === 'cancelled') && left)
+      list.push(left === 1
+        ? 'Il reste une intervention à venir : retirez-la si elle n’a plus lieu.'
+        : `Il reste ${left} interventions à venir : retirez-les si elles n’ont plus lieu.`);
+    if (s === 'done' && s !== r.status && this.notify()) list.push('L’e-mail au client contiendra aussi l’invitation à laisser un avis.');
+    return list;
+  });
+  /** Example message for the chosen status */
+  protected readonly notePlaceholder = computed(() => NOTE_EXAMPLE[this.newStatus()]);
 
   constructor() {
     effect(() => this.load(this.id()));
-    inject(DestroyRef).onDestroy(() => {
-      this.revokePhotos();
-      clearTimeout(this.savedTimer);
-    });
+    inject(DestroyRef).onDestroy(() => this.revokePhotos());
   }
 
   private load(id: string): void {
@@ -178,8 +229,66 @@ export class RequestDetail {
   private setReq(r: AdminRequest): void {
     this.req.set(r);
     this.newStatus.set(r.status);
-    this.scheduledAt.set(this.toLocalInput(r.scheduledAt));
+    this.visits.set(r.visits.map((v) => ({ at: toTunisInput(v.at), label: v.label })));
+    this.autoLine = false;
+    this.tried.set(false);
     this.note.set('');
+  }
+
+  /** Choosing "Planifiée" with nothing to come opens a visit line to fill in */
+  protected pickStatus(s: RequestStatus): void {
+    this.newStatus.set(s);
+    if (s === 'scheduled' && !this.upcoming() && !this.visits().some((v) => this.badDate(v))) {
+      this.addVisit();
+      this.autoLine = true;
+    } else if (s !== 'scheduled' && this.autoLine) {
+      // Another status after all: the line opened for "Planifiée" goes, if it was left untouched
+      this.autoLine = false;
+      const last = this.visits().at(-1);
+      if (last && !last.at && !last.partial && !last.label.trim()) this.visits.update((list) => list.slice(0, -1));
+    }
+  }
+
+  protected addVisit(): void {
+    this.visits.update((list) => [...list, { at: '', label: '' }]);
+    // Focus the new date field once it is drawn
+    setTimeout(() => document.querySelector<HTMLInputElement>('.visit:last-child input[type=datetime-local]')?.focus());
+  }
+
+  protected removeVisit(i: number): void {
+    this.autoLine = false;
+    this.visits.update((list) => list.filter((_, j) => j !== i));
+  }
+
+  protected setLabel(i: number, value: string): void {
+    this.visits.update((list) => list.map((v, j) => (j === i ? { ...v, label: value } : v)));
+  }
+
+  /**
+   * A half-typed date (one part erased while correcting it) reads as '' in the browser. It is only marked partial:
+   * writing '' back into the field would erase the parts still there.
+   */
+  protected setDate(i: number, e: Event): void {
+    const el = e.target as HTMLInputElement;
+    const partial = !el.value && el.validity.badInput;
+    this.visits.update((list) => list.map((v, j) => (j !== i ? v : partial ? { ...v, partial } : { ...v, at: el.value, partial: false })));
+  }
+
+  /** No full date and time in this line (empty, half typed, or not a date) */
+  protected badDate(v: { at: string; partial?: boolean }): boolean {
+    return !!v.partial || isNaN(fromTunisInput(v.at));
+  }
+
+  /** Same date and time as an earlier line */
+  protected isDuplicate(i: number): boolean {
+    const line = this.visits()[i];
+    return !!line && !this.badDate(line) && this.visits().findIndex((v) => !this.badDate(v) && v.at === line.at) < i;
+  }
+
+  /** A visit more than 12 hours ago (the server's rule for "Planifiée" too) */
+  protected isPast(local: string): boolean {
+    const t = fromTunisInput(local);
+    return !isNaN(t) && t < Date.now() - 12 * 3600e3;
   }
 
   private revokePhotos(): void {
@@ -200,14 +309,20 @@ export class RequestDetail {
   protected save(): void {
     const r = this.req();
     if (!r || this.saving()) return;
+    this.tried.set(true);
+    if (this.problems().length) return;
     this.saving.set(true);
     this.saved.set(null);
-    const when = this.scheduledAt() ? new Date(this.scheduledAt()) : null;
+    this.saveError.set(null);
     this.admin
       .update(r._id, {
         status: this.newStatus(),
-        // Sent only when it changed: a new date, or null when the field was emptied
-        scheduledAt: this.dateChanged() ? (when && !isNaN(when.getTime()) ? when.toISOString() : null) : undefined,
+        // The whole list, sent only when it changed
+        visits: this.visitsChanged()
+          ? this.visits()
+              .map((v) => ({ at: new Date(fromTunisInput(v.at)).toISOString(), label: v.label.trim() }))
+              .sort((a, b) => a.at.localeCompare(b.at))
+          : undefined,
         note: this.note().trim() || undefined,
         notifyCustomer: this.notify(),
       })
@@ -215,20 +330,25 @@ export class RequestDetail {
         next: ({ notification, ...updated }) => {
           this.setReq(updated);
           this.saving.set(false);
-          this.showSaved(SAVED_MESSAGE[notification] ?? SAVED_MESSAGE.none);
+          // One short line under "Enregistré": was the customer e-mailed?
+          this.saved.set(
+            notification === 'sent' ? 'sent' : notification === 'none' ? 'none' : notification === 'disabled' ? 'mail-off' : 'not-sent',
+          );
         },
-        error: () => {
+        error: (err: HttpErrorResponse) => {
+          // Nothing was saved: the form keeps what was typed
           this.saving.set(false);
-          this.showSaved({ text: 'Erreur : la modification n’a pas été enregistrée. Réessayez.', ok: false });
+          // 401: the session is over, the login page opens by itself
+          if (err.status === 401) return;
+          // No answer (or a server fault): trying again can work. Otherwise the server refused what was sent.
+          this.saveError.set(err.status === 0 || err.status >= 500 ? 'network' : 'refused');
         },
       });
   }
 
-  private showSaved(message: { text: string; ok: boolean }): void {
-    clearTimeout(this.savedTimer);
-    this.saved.set(message);
-    // Good news fades away; problems stay on screen until the next save
-    if (message.ok) this.savedTimer = setTimeout(() => this.saved.set(null), 5000);
+  protected retrySave(): void {
+    this.saveError.set(null);
+    this.save();
   }
 
   protected editNotes(value: string): void {
@@ -297,14 +417,6 @@ export class RequestDetail {
     if (e.key === 'Escape') this.zoom.set(null);
     else if (e.key === 'ArrowRight') this.zoomStep(1);
     else if (e.key === 'ArrowLeft') this.zoomStep(-1);
-  }
-
-  /** ISO date -> value for <input type="datetime-local"> in local time */
-  private toLocalInput(iso: string | null): string {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   protected v(e: Event): string {

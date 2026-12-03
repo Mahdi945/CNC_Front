@@ -117,18 +117,10 @@
       <app-icon name="search" />
       <input class="input" type="search" placeholder="Rechercher : société, code, téléphone, marque…" (input)="search(v($event))" />
     </div>
-    <select class="select" (change)="setFilter({ urgency: v($event) })" aria-label="Urgence">
-      <option value="">Toutes urgences</option>
-      @for (u of ['normal', 'urgent', 'stopped']; track u) {
-        <option [value]="u">{{ URGENCY[u].label }}</option>
-      }
-    </select>
-    <select class="select" (change)="setFilter({ machine: v($event) })" aria-label="Machine">
-      <option value="">Toutes machines</option>
-      @for (m of machines; track m.key) {
-        <option [value]="m.key">{{ machineLabel(m.key) }}</option>
-      }
-    </select>
+    <app-filter-select label="Urgence" allLabel="Toutes" icon="gauge" [options]="urgencyOptions"
+      [value]="filters().urgency ?? ''" (changed)="setFilter({ urgency: $event })" />
+    <app-filter-select label="Machine" allLabel="Toutes" icon="factory" [options]="machineOptions"
+      [value]="filters().machine ?? ''" (changed)="setFilter({ machine: $event })" />
   </div>
 
   @if (page(); as p) {

@@ -5,6 +5,12 @@ import { environment } from '../../environments/environment';
 
 export type RequestStatus = 'new' | 'scheduled' | 'in_progress' | 'waiting_parts' | 'done' | 'cancelled';
 
+/** A visit on site: a repair can take several (date, and what it is for) */
+export interface Visit {
+  at: string;
+  label: string;
+}
+
 export interface PublicRequest {
   trackingCode: string;
   status: RequestStatus;
@@ -12,7 +18,7 @@ export interface PublicRequest {
   machineBrand: string;
   machineModel: string;
   urgency: string;
-  scheduledAt: string | null;
+  visits: Visit[];
   createdAt: string;
   updatedAt: string;
   history: { status: RequestStatus; at: string }[];

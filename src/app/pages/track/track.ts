@@ -64,8 +64,8 @@ const ICONS: Record<RequestStatus, IconName> = {
               @if (r.machineCategory) {
                 <div><dt>{{ t().track.machine }}</dt><dd>{{ machineName(r.machineCategory) }} {{ r.machineBrand }} {{ r.machineModel }}</dd></div>
               }
-              @if (r.status === 'scheduled' && r.scheduledAt) {
-                <div class="hl"><dt>{{ t().track.scheduled }}</dt><dd>{{ date(r.scheduledAt, true) }}</dd></div>
+              @if (nextVisit(); as nv) {
+                <div class="hl"><dt>{{ t().track.scheduled }}</dt><dd>{{ date(nv.at, true) }}@if (nv.label) { <small class="vlabel">{{ nv.label }}</small> }</dd></div>
               }
             </dl>
 
@@ -145,6 +145,20 @@ const ICONS: Record<RequestStatus, IconName> = {
               </div>
             }
 
+            @if (visitList().length > 1 || (visitList().length === 1 && !nextVisit())) {
+              <h2 class="h3">{{ t().track.visits }}</h2>
+              <ul class="visits">
+                @for (v of visitList(); track $index) {
+                  <li [class.past]="v.past">
+                    <app-icon [name]="v.past ? 'circle-check' : 'calendar-clock'" />
+                    <span class="vwhen">{{ date(v.at, true) }}</span>
+                    @if (v.label) { <span class="muted">{{ v.label }}</span> }
+                    <span class="vtag">{{ v.past ? t().track.visitDone : t().track.visitPlanned }}</span>
+                  </li>
+                }
+              </ul>
+            }
+
             <h2 class="h3">{{ t().track.history }}</h2>
             <ul class="history">
               @for (h of historyDesc(); track $index) {
@@ -179,6 +193,14 @@ const ICONS: Record<RequestStatus, IconName> = {
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0; }
     .facts div { padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
     .facts .hl { background: var(--accent-soft); }
+    .vlabel { display: block; margin-top: 2px; color: var(--text-2); font-weight: 500; font-size: .9rem; }
+    .visits { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .visits li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); --icon-size: 18px; }
+    .visits app-icon { color: var(--accent); }
+    .visits .past app-icon { color: var(--success); }
+    .vwhen { font-weight: 600; }
+    .vtag { margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .8rem; font-weight: 700; }
+    .visits .past .vtag { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
     dt { color: var(--muted); font-size: .85rem; }
     dd { margin: 2px 0 0; font-weight: 650; }
     .flow { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
@@ -272,6 +294,20 @@ export class TrackPage {
     return s ? FLOW.indexOf(s) : -1;
   });
   protected readonly historyDesc = computed(() => [...(this.request()?.history ?? [])].reverse());
+  /** Visits on site; a visit counts as past 3 h after its time. A cancelled request keeps only the past ones. */
+  protected readonly visitList = computed(() => {
+    const r = this.request();
+    if (!r) return [];
+    const limit = Date.now() - 3 * 3600e3;
+    const list = (r.visits ?? []).map((v) => ({ ...v, past: new Date(v.at).getTime() < limit }));
+    // A closed request shows only the visits that took place
+    return r.status === 'cancelled' || r.status === 'done' ? list.filter((v) => v.past) : list;
+  });
+  /** The next visit, while the request is still open */
+  protected readonly nextVisit = computed(() => {
+    const s = this.request()?.status;
+    return s === 'done' || s === 'cancelled' ? null : (this.visitList().find((v) => !v.past) ?? null);
+  });
 
   constructor() {
     // Search automatically when opened from the confirmation e-mail / success screen link
@@ -376,7 +412,7 @@ export class TrackPage {
   protected date(iso: string, time = false): string {
     return new Date(iso).toLocaleString(this.i18n.locale(), {
       dateStyle: 'long',
-      ...(time ? { timeStyle: 'short' } : {}),
+      ...(time ? { timeStyle: 'short', hourCycle: 'h23' } : {}),
       timeZone: 'Africa/Tunis',
     });
   }
