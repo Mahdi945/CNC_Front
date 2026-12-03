@@ -37,7 +37,6 @@ export const isLang = (value: unknown): value is Lang => LANGS.includes(value as
 export const PAGES = [
   { path: '', key: 'home' },
   { path: 'services', key: 'services' },
-  { path: 'realisations', key: 'work' },
   { path: 'a-propos', key: 'about' },
   { path: 'contact', key: 'contact' },
   { path: 'demande', key: 'request' },

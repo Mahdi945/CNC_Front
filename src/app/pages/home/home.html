@@ -132,7 +132,7 @@
 </section>
 
 <!-- ============ WORK ============ -->
-<section class="section section--alt work-section">
+<section class="section section--alt work-section" id="realisations">
   <div class="container">
     <div class="section-head work-head" appReveal revealFrom="start">
       <div>
@@ -140,7 +140,6 @@
         <h2 class="h2">{{ t().workSection.title }}</h2>
         <p class="lead">{{ t().workSection.lead }}</p>
       </div>
-      <a [routerLink]="i18n.link('realisations')" class="link-arrow">{{ t().workSection.all }} <app-icon name="arrow-right" /></a>
     </div>
     <app-work-carousel [photos]="photos" appReveal="1" revealFrom="end" />
   </div>
@@ -166,7 +165,7 @@
       <p class="signature"><strong>{{ site.owner }}</strong><span class="muted">{{ t().home.signature }}</span></p>
       <div class="about-actions">
         <a [routerLink]="i18n.link('a-propos')" class="btn">{{ t().about.more }} <app-icon name="arrow-right" class="flip-rtl" /></a>
-        <a [routerLink]="i18n.link('realisations')" class="btn btn--ghost"><app-icon name="camera" />{{ t().nav.work }}</a>
+        <a [routerLink]="i18n.link('contact')" class="btn btn--ghost"><app-icon name="message" />{{ t().nav.contact }}</a>
       </div>
     </div>
   </div>

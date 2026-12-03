@@ -27,7 +27,6 @@ import { Logo } from '../shared/logo';
           <h2>{{ t().footer.navTitle }}</h2>
           <a [routerLink]="i18n.link()">{{ t().nav.home }}</a>
           <a [routerLink]="i18n.link('services')">{{ t().nav.services }}</a>
-          <a [routerLink]="i18n.link('realisations')">{{ t().nav.work }}</a>
           <a [routerLink]="i18n.link('a-propos')">{{ t().nav.about }}</a>
           <a [routerLink]="i18n.link('contact')">{{ t().nav.contact }}</a>
           <a [routerLink]="i18n.link('demande')">{{ t().nav.cta }}</a>

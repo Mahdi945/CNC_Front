@@ -6,7 +6,6 @@ export const en: Dict = {
   nav: {
     home: 'Home',
     services: 'Services',
-    work: 'Our work',
     about: 'About',
     contact: 'Contact',
     track: 'Track a request',
@@ -141,7 +140,6 @@ export const en: Dict = {
     eyebrow: 'In the field',
     title: 'Real interventions, not catalogue photos',
     lead: 'Electrical cabinets, CNC controls and machines: a few pictures of our work.',
-    all: 'See all our work',
     prev: 'Previous image',
     next: 'Next image',
   },
@@ -150,9 +148,6 @@ export const en: Dict = {
     title: 'Our work',
     lead: 'Electrical cabinets, control boards, drives and machines: photos taken during our interventions and in our workshop.',
     real: 'Real intervention',
-    catalogEyebrow: 'What we work on',
-    catalogTitle: 'The machines we get back into production',
-    catalogLead: 'Machining centres, lathes, lasers, routers, presses and injection moulding: examples of the machine families we repair. Illustration photos, credits shown.',
     illustration: 'Illustration photo',
     credit: 'Photo',
     filters: { all: 'All', electrical: 'Electrical cabinets', controls: 'CNC controls', machines: 'Machines', workshop: 'Workshop' },
@@ -371,10 +366,6 @@ export const en: Dict = {
     services: {
       title: 'Services: CNC repair, maintenance, programming | CNC Service',
       description: 'Electrical and software troubleshooting, preventive maintenance, installation, relocation, machining programming, parameter setup, refurbishment and training.',
-    },
-    work: {
-      title: 'Our work: CNC machines and electrical cabinets | CNC Service',
-      description: 'Real photos of our interventions: electrical cabinets, CNC controls, drives and CNC machines in Tunisia.',
     },
     about: {
       title: 'About Mongi Bey and CNC Service',

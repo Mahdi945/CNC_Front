@@ -5,7 +5,6 @@ export const fr = {
   nav: {
     home: 'Accueil',
     services: 'Services',
-    work: 'Réalisations',
     about: 'À propos',
     contact: 'Contact',
     track: 'Suivre une demande',
@@ -141,7 +140,6 @@ export const fr = {
     eyebrow: 'Sur le terrain',
     title: 'De vraies interventions, pas des photos de catalogue',
     lead: 'Armoires électriques, commandes numériques et machines : quelques images de notre travail.',
-    all: 'Voir toutes les réalisations',
     prev: 'Image précédente',
     next: 'Image suivante',
   },
@@ -150,9 +148,6 @@ export const fr = {
     title: 'Nos réalisations',
     lead: 'Armoires électriques, cartes de commande, variateurs et machines : des photos prises lors de nos interventions et dans notre atelier.',
     real: 'Intervention réelle',
-    catalogEyebrow: 'Notre champ d’intervention',
-    catalogTitle: 'Les machines que nous remettons en route',
-    catalogLead: 'Centres d’usinage, tours, lasers, routeurs, presses et injection : des exemples des familles de machines que nous dépannons. Photos d’illustration, crédits indiqués.',
     illustration: 'Photo d’illustration',
     credit: 'Photo',
     filters: { all: 'Tout', electrical: 'Armoires électriques', controls: 'Commandes numériques', machines: 'Machines', workshop: 'Atelier' },
@@ -371,10 +366,6 @@ export const fr = {
     services: {
       title: 'Services : dépannage, maintenance, programmation CNC | CNC Service',
       description: 'Dépannage électrique et logiciel, maintenance préventive, installation, transfert, programmation d’usinage, réglage des paramètres, reconditionnement et formation.',
-    },
-    work: {
-      title: 'Réalisations : interventions sur machines CNC et armoires électriques | CNC Service',
-      description: 'Photos réelles de nos interventions : armoires électriques, commandes numériques, variateurs et machines CNC en Tunisie.',
     },
     about: {
       title: 'À propos de Mongi Bey et CNC Service',

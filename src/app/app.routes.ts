@@ -13,7 +13,8 @@ const applyLang: CanActivateFn = (route) => inject(I18n).use(route.params['lang'
 const pages: Routes = [
   { path: '', data: { page: 'home', path: '' }, loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
   { path: 'services', data: { page: 'services', path: 'services' }, loadComponent: () => import('./pages/services/services').then((m) => m.ServicesPage) },
-  { path: 'realisations', data: { page: 'work', path: 'realisations' }, loadComponent: () => import('./pages/gallery/gallery').then((m) => m.GalleryPage) },
+  // The work photos are now only on the home page: old links lead there
+  { path: 'realisations', redirectTo: '' },
   { path: 'a-propos', data: { page: 'about', path: 'a-propos' }, loadComponent: () => import('./pages/about/about').then((m) => m.AboutPage) },
   { path: 'contact', data: { page: 'contact', path: 'contact' }, loadComponent: () => import('./pages/contact/contact').then((m) => m.ContactPage) },
   { path: 'demande', data: { page: 'request', path: 'demande' }, loadComponent: () => import('./pages/request/request').then((m) => m.RequestPage) },

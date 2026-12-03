@@ -3,7 +3,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/cnc-service/browser",
   "trailingSlash": false,
-  "redirects": [{ "source": "/", "destination": "/fr", "permanent": false }],
+  "redirects": [
+    { "source": "/", "destination": "/fr", "permanent": false },
+    { "source": "/:lang(fr|ar|en)/realisations", "destination": "/:lang", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/admin", "destination": "/index.csr.html" },
     { "source": "/admin/:path*", "destination": "/index.csr.html" }
