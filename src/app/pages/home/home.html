@@ -11,7 +11,7 @@
       <p class="lead">{{ t().hero.lead }}</p>
       <div class="hero-actions">
         <a [routerLink]="i18n.link('demande')" class="btn btn--primary btn--lg"><app-icon name="wrench" />{{ t().hero.primary }}</a>
-        <a [href]="'tel:' + site.phone" class="btn btn--lg"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
+        <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener" class="btn btn--lg btn-wa"><app-icon name="whatsapp" />{{ t().cta.whatsapp }}</a>
       </div>
       <ul class="badges">
         @for (b of t().hero.badges; track b; let i = $index) {
@@ -160,7 +160,7 @@
       <p class="signature"><strong>{{ site.owner }}</strong><span class="muted">{{ t().home.signature }}</span></p>
       <div class="about-actions">
         <a [routerLink]="i18n.link('a-propos')" class="btn">{{ t().about.more }} <app-icon name="arrow-right" class="flip-rtl" /></a>
-        <a [href]="'tel:' + site.phone" class="btn btn--ghost"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
+        <a [routerLink]="i18n.link('realisations')" class="btn btn--ghost"><app-icon name="camera" />{{ t().nav.work }}</a>
       </div>
     </div>
   </div>
