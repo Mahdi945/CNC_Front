@@ -26,8 +26,20 @@ export const SITE = {
     linkedin: 'https://www.linkedin.com/in/cnc-tunisie-b411b5b9/',
     facebook: 'https://www.facebook.com/maintenance.tn/',
   },
-  experienceYears: 15,
+  experienceYears: 20,
+  /** Opening hours (Tunisia time). Days: 1 = Monday … 6 = Saturday. */
+  hours: { days: [1, 2, 3, 4, 5, 6], opens: '08:00', closes: '20:00' },
 } as const;
+
+/** Is the workshop open at this moment (Tunisia time)? */
+export function openNow(now = new Date()): boolean {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+  const time = `${get('hour')}:${get('minute')}`;
+  return (SITE.hours.days as readonly number[]).includes(day) && time >= SITE.hours.opens && time < SITE.hours.closes;
+}
 
 /** Main cities where Mongi Bey works on site (all of Tunisia); used in Google's structured data */
 export const SERVICE_AREA = ['Tunis', 'Ariana', 'Ben Arous', 'Manouba', 'Nabeul', 'Zaghouan', 'Bizerte', 'Béja', 'Sousse', 'Monastir', 'Mahdia', 'Sfax', 'Kairouan', 'Gabès'] as const;

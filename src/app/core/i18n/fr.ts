@@ -35,7 +35,7 @@ export const fr = {
       'Diagnostic, réparation, maintenance et programmation de machines CNC et de machines industrielles. Mongi Bey intervient chez vous, partout en Tunisie, sur la partie électrique comme sur la partie logicielle.',
     primary: 'Signaler une panne',
     secondary: 'Appeler maintenant',
-    badges: ['Plus de 15 ans d’expérience', 'Électrique, électronique & logiciel', 'Intervention sur site'],
+    badges: ['Plus de 20 ans d’expérience', 'Électrique, électronique & logiciel', 'Intervention sur site'],
     sceneHint: 'Faites glisser pour tourner la machine',
     play3d: 'Voir la machine en 3D animée',
     sceneLabel: 'Animation 3D : une broche CNC grave le mot CNC dans un bloc d’aluminium.',
@@ -43,7 +43,7 @@ export const fr = {
   },
 
   stats: [
-    { value: 15, suffix: '+', label: 'années d’expérience en maintenance CNC' },
+    { value: 20, suffix: '+', label: 'années d’expérience en maintenance CNC' },
     { value: 9, suffix: '', label: 'familles de machines prises en charge' },
     { value: 7, suffix: '', label: 'services, du dépannage à la formation' },
     { value: 1, suffix: '', label: 'interlocuteur unique : l’expert lui-même' },
@@ -186,14 +186,14 @@ export const fr = {
     eyebrow: 'Qui sommes-nous',
     title: 'Mongi Bey, l’expert derrière CNC Service',
     teaser:
-      'Plus de 15 ans à remettre en marche des machines CNC et industrielles. Avec CNC Service, vous parlez directement à celui qui intervient : pas d’intermédiaire, pas de perte d’information.',
+      'Plus de 20 ans à remettre en marche des machines CNC et industrielles. Avec CNC Service, vous parlez directement à celui qui intervient : pas d’intermédiaire, pas de perte d’information.',
     more: 'Découvrir notre histoire',
     commitmentTitle: 'Notre engagement',
     commitment: 'Une machine à l’arrêt, c’est une production perdue. Notre travail : la remettre en route rapidement et durablement.',
     pageTitle: 'À propos de CNC Service',
     story: [
       'CNC SERVICE est votre partenaire de confiance pour la réparation, la maintenance, l’installation, le reconditionnement, le transfert et la programmation de vos machines à commande numérique.',
-      'Forts de plus de 15 ans d’expérience dans la maintenance CNC, notamment dans la programmation et le transfert de fichiers d’usinage et de routage, nous intervenons avec expertise sur tous vos problèmes, qu’ils soient d’ordre matériel ou logiciel.',
+      'Plus de 20 ans d’expérience en maintenance : de longues années dans un centre de maintenance à Hammam Lif, des machines CNC remises en production sur site chez des industriels, et l’entretien d’équipements médicaux en clinique, où la fiabilité ne se négocie pas. Cette expérience couvre aussi la programmation et le transfert de fichiers d’usinage et de routage : nous intervenons sur tous vos problèmes, matériels ou logiciels.',
       'Nous proposons également des formations personnalisées pour les opérateurs de machines afin de maximiser leurs compétences et leur efficacité.',
       'En plus de la maintenance, nous sommes spécialisés dans le reconditionnement personnalisé de vos machines, leur offrant ainsi une seconde vie, et nous vous accompagnons dans leur optimisation selon vos besoins.',
     ],
@@ -206,6 +206,41 @@ export const fr = {
     ],
     zoneTitle: 'Où intervenons-nous ?',
     zoneText: 'Basés à Bir El Bey (Hammam Lif, Ben Arous), nous intervenons sur site chez nos clients industriels. Contactez-nous pour connaître les conditions d’intervention dans votre région.',
+    careerEyebrow: 'Parcours',
+    careerTitle: 'Plus de 20 ans sur le terrain',
+    career: [
+      { title: 'Centre de maintenance', text: 'Plus de 20 ans dans un centre de maintenance à Hammam Lif : diagnostic et réparation de machines industrielles au quotidien.' },
+      { title: 'Machines CNC en industrie', text: 'Tours, fraiseuses et centres d’usinage remis en production sur site, chez des industriels, avec de nombreuses commandes numériques.' },
+      { title: 'Équipements médicaux', text: 'Maintenance d’appareils médicaux en clinique : des machines où chaque panne compte et où la rigueur est la règle.' },
+    ],
+  },
+
+  brands: {
+    eyebrow: 'Commandes numériques',
+    title: 'Les commandes CNC que nous maîtrisons',
+    lead: 'Paramètres, alarmes, sauvegardes et transfert de programmes sur les principales marques du marché.',
+    note: 'Noms cités à titre indicatif : marques déposées de leurs propriétaires respectifs, sans affiliation.',
+    other: 'Une autre commande ? Dites-nous laquelle dans votre demande.',
+    ask: 'Signaler une panne sur une commande {b}',
+  },
+
+  hours: {
+    title: 'Horaires',
+    days: 'Lundi – samedi',
+    sunday: 'Dimanche : fermé',
+    open: 'Ouvert maintenant',
+    closed: 'Fermé maintenant',
+  },
+
+  reviews: {
+    eyebrow: 'Avis clients',
+    title: 'Ce que disent nos clients',
+    lead: 'Avis laissés par des clients après une intervention terminée, publiés après relecture.',
+    count: '{n} avis',
+    countOne: '1 avis',
+    stars: '{n} étoiles sur 5',
+    verified: 'Intervention terminée',
+    more: 'Voir plus d’avis',
   },
 
   faqSection: {
@@ -219,6 +254,7 @@ export const fr = {
       { q: 'Ma production est arrêtée, que faire ?', a: 'Indiquez « Production à l’arrêt » dans le formulaire ou appelez directement : les machines à l’arrêt sont traitées en priorité.' },
       { q: 'Proposez-vous des formations ?', a: 'Oui, des formations personnalisées pour vos opérateurs, sur vos propres machines, pour gagner en autonomie et en efficacité.' },
       { q: 'Comment suivre ma demande ?', a: 'Avec votre numéro de suivi (CNC-XXXXXX) et l’e-mail ou le téléphone utilisé, sur la page « Suivre une demande ».' },
+      { q: 'Quels sont vos horaires ?', a: 'Du lundi au samedi, de 8 h à 20 h. Le formulaire en ligne est ouvert jour et nuit : votre demande est traitée dès la reprise.' },
     ],
   },
 
@@ -390,6 +426,26 @@ export const fr = {
       done: 'Terminée',
       cancelled: 'Annulée',
     },
+    review: {
+      title: 'Votre avis sur l’intervention',
+      lead: 'L’intervention est terminée. Votre avis aide d’autres entreprises à choisir, et nous aide à progresser.',
+      rating: 'Votre note',
+      ratings: ['Très décevant', 'Décevant', 'Correct', 'Bien', 'Excellent'],
+      comment: 'Votre commentaire',
+      commentPh: 'Comment s’est passée l’intervention ? Délai, explications, résultat…',
+      name: 'Nom affiché',
+      namePh: 'Ex. : Karim, Atelier Ben Salah',
+      nameHint: 'Affiché avec votre avis. Votre téléphone et votre e-mail ne sont jamais publiés.',
+      publishNote: 'Votre avis sera publié sur le site après relecture.',
+      send: 'Envoyer mon avis',
+      sending: 'Envoi…',
+      thanksTitle: 'Merci pour votre avis !',
+      thanksText: 'Il apparaîtra sur le site après relecture.',
+      already: 'Vous avez déjà donné votre avis sur cette intervention. Merci !',
+      errorRating: 'Choisissez une note de 1 à 5 étoiles.',
+      errorName: 'Indiquez un nom à afficher.',
+      error: 'L’avis n’a pas pu être envoyé. Réessayez dans un instant.',
+    },
   },
 
   footer: {
@@ -409,7 +465,7 @@ export const fr = {
   seo: {
     home: {
       title: 'Réparation & maintenance de machines CNC en Tunisie | CNC Service',
-      description: 'Dépannage, réparation et maintenance de machines CNC et industrielles partout en Tunisie : tours, fraiseuses, centres d’usinage. Mongi Bey, plus de 15 ans d’expérience, intervention sur site.',
+      description: 'Dépannage, réparation et maintenance de machines CNC et industrielles partout en Tunisie : tours, fraiseuses, centres d’usinage. Mongi Bey, plus de 20 ans d’expérience, intervention sur site.',
     },
     services: {
       title: 'Dépannage, maintenance et programmation CNC en Tunisie | CNC Service',
@@ -417,7 +473,7 @@ export const fr = {
     },
     about: {
       title: 'Mongi Bey, expert en réparation de machines CNC et industrielles | CNC Service',
-      description: 'Plus de 15 ans d’expérience en maintenance CNC. Un interlocuteur unique, du diagnostic à la remise en production, basé à Bir El Bey (Ben Arous).',
+      description: 'Plus de 20 ans d’expérience en maintenance CNC. Un interlocuteur unique, du diagnostic à la remise en production, basé à Bir El Bey (Ben Arous).',
     },
     contact: {
       title: 'Contact — réparation de machines CNC et industrielles en Tunisie | CNC Service',

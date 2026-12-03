@@ -5,11 +5,12 @@ import { SITE } from '../core/site';
 import { Icon } from './icon';
 import { Reveal } from './reveal';
 import { Spotlight } from './spotlight';
+import { Hours } from './hours';
 
 /** Contact details + Google map that only loads on click (privacy and speed). */
 @Component({
   selector: 'app-contact-section',
-  imports: [Icon, Reveal, Spotlight],
+  imports: [Icon, Reveal, Spotlight, Hours],
   template: `
     <section class="section" id="contact">
       <div class="container grid">
@@ -43,6 +44,10 @@ import { Spotlight } from './spotlight';
               <span class="icon-tile"><app-icon name="map-pin" /></span>
               <span><small>{{ t().contact.address }}</small><strong>{{ t().contact.addressValue }}</strong></span>
             </a>
+            <div class="card item wide hours">
+              <span class="icon-tile"><app-icon name="clock" /></span>
+              <span><small>{{ t().hours.title }}</small><app-hours /></span>
+            </div>
           </div>
         </div>
 
@@ -70,6 +75,7 @@ import { Spotlight } from './spotlight';
     .item strong { display: block; font-weight: 650; overflow-wrap: anywhere; }
     .item strong.ltr { white-space: nowrap; }
     .item.wide { grid-column: 1 / -1; }
+    .item.hours small { margin-bottom: 2px; }
     .icon-tile { width: 46px; height: 46px; --icon-size: 22px; flex: none; }
     .icon-tile.wa { background: rgb(37 211 102 / .14); color: #25d366; }
     .icon-tile.li { background: rgb(10 102 194 / .14); color: #0a66c2; }

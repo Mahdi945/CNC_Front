@@ -28,6 +28,19 @@ export const MACHINES: { key: MachineKey; icon: IconName }[] = [
   { key: 'other', icon: 'factory' },
 ];
 
+/**
+ * CNC controls Mongi Bey works on (brand names written as plain text: no logo files).
+ * key: value of /demande?controller=… ; label: what the request form's "control" field is filled with.
+ */
+export const CONTROLLERS = [
+  { key: 'fanuc', label: 'Fanuc' },
+  { key: 'siemens', label: 'Siemens Sinumerik' },
+  { key: 'heidenhain', label: 'Heidenhain' },
+  { key: 'mitsubishi', label: 'Mitsubishi' },
+  { key: 'fagor', label: 'Fagor' },
+  { key: 'num', label: 'NUM' },
+] as const;
+
 export type GalleryCategory = 'electrical' | 'controls' | 'machines' | 'workshop';
 
 export interface Photo {

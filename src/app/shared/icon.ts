@@ -5,7 +5,8 @@ import {
   Factory, Flame, Gauge, GraduationCap, HardHat, Inbox, Languages, Layers, LoaderCircle, LocateFixed, Lock, LogOut, Mail, MapPin,
   Menu, MessageCircle, Moon, Navigation, Package, Phone, PlugZap, RefreshCcw, Rotate3d, ScanLine, Search, Settings2, ShieldCheck,
   SlidersHorizontal, Sparkles, Stethoscope, Sun, Trash2, TriangleAlert, Truck, Upload, User, Users, Workflow, Wrench, X,
-  Zap, type IconNode,
+  Zap, Star, Quote, HeartPulse, Globe, Smartphone, Monitor, Tablet, TrendingUp, TrendingDown, Building2, MousePointerClick, Filter,
+  type IconNode,
 } from 'lucide';
 
 // Brand icons (not part of lucide), drawn on the same 24x24 grid with strokes
@@ -58,6 +59,8 @@ const ICONS = {
   sparkles: Sparkles, stethoscope: Stethoscope, sun: Sun, trash: Trash2, alert: TriangleAlert, truck: Truck,
   upload: Upload, user: User, users: Users, workflow: Workflow, wrench: Wrench, x: X, zap: Zap,
   linkedin: Linkedin, facebook: Facebook, whatsapp: Whatsapp, lathe: Lathe, router: Router3, press: Press,
+  star: Star, quote: Quote, medical: HeartPulse, globe: Globe, phone2: Smartphone, monitor: Monitor, tablet: Tablet,
+  'trend-up': TrendingUp, 'trend-down': TrendingDown, building: Building2, click: MousePointerClick, filter: Filter,
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

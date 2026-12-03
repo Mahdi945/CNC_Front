@@ -36,7 +36,7 @@ export const en: Dict = {
       'Diagnosis, repair, maintenance and programming of CNC and industrial machines. Mongi Bey comes to your site anywhere in Tunisia and handles the electrical side as well as the software side.',
     primary: 'Report a breakdown',
     secondary: 'Call now',
-    badges: ['15+ years of experience', 'Electrical, electronics & software', 'On-site service'],
+    badges: ['20+ years of experience', 'Electrical, electronics & software', 'On-site service'],
     sceneHint: 'Drag to rotate the machine',
     play3d: 'See the machine in animated 3D',
     sceneLabel: '3D animation: a CNC spindle engraves the word CNC into an aluminium block.',
@@ -44,7 +44,7 @@ export const en: Dict = {
   },
 
   stats: [
-    { value: 15, suffix: '+', label: 'years of CNC maintenance experience' },
+    { value: 20, suffix: '+', label: 'years of CNC maintenance experience' },
     { value: 9, suffix: '', label: 'machine families covered' },
     { value: 7, suffix: '', label: 'services, from repair to training' },
     { value: 1, suffix: '', label: 'single point of contact: the expert himself' },
@@ -186,14 +186,14 @@ export const en: Dict = {
     eyebrow: 'Who we are',
     title: 'Mongi Bey, the expert behind CNC Service',
     teaser:
-      'More than 15 years of getting CNC and industrial machines running again. With CNC Service you talk directly to the person who does the work: no middleman, nothing lost in translation.',
+      'More than 20 years of getting CNC and industrial machines running again. With CNC Service you talk directly to the person who does the work: no middleman, nothing lost in translation.',
     more: 'Read our story',
     commitmentTitle: 'Our commitment',
     commitment: 'A machine that is down means lost production. Our job: get it running again, quickly and for the long term.',
     pageTitle: 'About CNC Service',
     story: [
       'CNC SERVICE is your trusted partner for the repair, maintenance, installation, refurbishment, relocation and programming of your CNC machines.',
-      'With more than 15 years of experience in CNC maintenance, especially in programming and transferring machining and routing files, we bring real expertise to all your problems, whether hardware or software.',
+      'More than 20 years of maintenance experience: many years at a maintenance centre in Hammam Lif, CNC machines brought back into production on site at industrial companies, and the upkeep of medical equipment in a clinic, where reliability is not negotiable. This experience also covers programming and transferring machining and routing files: we handle all your problems, hardware or software.',
       'We also offer tailored training for machine operators to maximise their skills and efficiency.',
       'Beyond maintenance, we specialise in custom refurbishment of your machines, giving them a second life, and we help you optimise them for your specific needs.',
     ],
@@ -206,6 +206,41 @@ export const en: Dict = {
     ],
     zoneTitle: 'Where do we work?',
     zoneText: 'Based in Bir El Bey (Hammam Lif, Ben Arous), we work on site at our industrial customers. Contact us to find out the conditions for your region.',
+    careerEyebrow: 'Background',
+    careerTitle: 'More than 20 years in the field',
+    career: [
+      { title: 'Maintenance centre', text: 'More than 20 years at a maintenance centre in Hammam Lif: diagnosing and repairing industrial machines every day.' },
+      { title: 'CNC machines in industry', text: 'Lathes, milling machines and machining centres brought back into production on site at industrial companies, on many different CNC controls.' },
+      { title: 'Medical equipment', text: 'Maintenance of medical devices in a clinic: machines where every breakdown matters and rigour is the rule.' },
+    ],
+  },
+
+  brands: {
+    eyebrow: 'CNC controls',
+    title: 'The CNC controls we master',
+    lead: 'Parameters, alarms, backups and program transfer on the main brands on the market.',
+    note: 'Names given for information only: registered trademarks of their respective owners, no affiliation.',
+    other: 'Another control? Tell us which one in your request.',
+    ask: 'Report a fault on a {b} control',
+  },
+
+  hours: {
+    title: 'Opening hours',
+    days: 'Monday – Saturday',
+    sunday: 'Sunday: closed',
+    open: 'Open now',
+    closed: 'Closed now',
+  },
+
+  reviews: {
+    eyebrow: 'Customer reviews',
+    title: 'What our customers say',
+    lead: 'Reviews left by customers after a completed job, published after checking.',
+    count: '{n} reviews',
+    countOne: '1 review',
+    stars: '{n} out of 5 stars',
+    verified: 'Completed job',
+    more: 'Show more reviews',
   },
 
   faqSection: {
@@ -219,6 +254,7 @@ export const en: Dict = {
       { q: 'My production is stopped, what should I do?', a: 'Choose “Production stopped” in the form or call directly: stopped machines are handled first.' },
       { q: 'Do you offer training?', a: 'Yes, tailored training for your operators, on your own machines, so they gain autonomy and efficiency.' },
       { q: 'How can I follow my request?', a: 'With your tracking number (CNC-XXXXXX) and the e-mail or phone you used, on the “Track a request” page.' },
+      { q: 'What are your opening hours?', a: 'Monday to Saturday, 8 am to 8 pm. The online form is open day and night: your request is handled as soon as we are back.' },
     ],
   },
 
@@ -390,6 +426,26 @@ export const en: Dict = {
       done: 'Completed',
       cancelled: 'Cancelled',
     },
+    review: {
+      title: 'Your review of the job',
+      lead: 'The job is done. Your review helps other companies choose, and helps us improve.',
+      rating: 'Your rating',
+      ratings: ['Very disappointing', 'Disappointing', 'Fair', 'Good', 'Excellent'],
+      comment: 'Your comment',
+      commentPh: 'How did the job go? Timing, explanations, result…',
+      name: 'Name shown',
+      namePh: 'E.g. Karim, Ben Salah Workshop',
+      nameHint: 'Shown with your review. Your phone and e-mail are never published.',
+      publishNote: 'Your review will be published on the website after checking.',
+      send: 'Send my review',
+      sending: 'Sending…',
+      thanksTitle: 'Thank you for your review!',
+      thanksText: 'It will appear on the website after checking.',
+      already: 'You have already reviewed this job. Thank you!',
+      errorRating: 'Choose a rating from 1 to 5 stars.',
+      errorName: 'Enter a name to show.',
+      error: 'The review could not be sent. Please try again in a moment.',
+    },
   },
 
   footer: {
@@ -409,7 +465,7 @@ export const en: Dict = {
   seo: {
     home: {
       title: 'CNC machine repair & maintenance in Tunisia | CNC Service',
-      description: 'Troubleshooting, repair and maintenance of CNC and industrial machines across Tunisia: lathes, milling machines, machining centres. Mongi Bey, 15+ years of experience, on-site service.',
+      description: 'Troubleshooting, repair and maintenance of CNC and industrial machines across Tunisia: lathes, milling machines, machining centres. Mongi Bey, 20+ years of experience, on-site service.',
     },
     services: {
       title: 'CNC troubleshooting, maintenance and programming in Tunisia | CNC Service',
@@ -417,7 +473,7 @@ export const en: Dict = {
     },
     about: {
       title: 'Mongi Bey, CNC and industrial machine repair expert | CNC Service',
-      description: '15+ years of CNC maintenance experience. One point of contact from diagnosis to restart, based in Bir El Bey (Ben Arous, Tunisia).',
+      description: '20+ years of CNC maintenance experience. One point of contact from diagnosis to restart, based in Bir El Bey (Ben Arous, Tunisia).',
     },
     contact: {
       title: 'Contact — CNC and industrial machine repair in Tunisia | CNC Service',

@@ -38,6 +38,9 @@
 
 <!-- Below the fold: pre-rendered HTML, made interactive section by section when the browser is idle (incremental hydration) -->
 @defer (on immediate; hydrate on idle) {
+<!-- ============ CNC CONTROLS (brand names) ============ -->
+<app-controller-strip />
+
 <!-- ============ SERVICES (summary: details are on /services) ============ -->
 <section class="section" id="services">
   <div class="container">
@@ -144,6 +147,9 @@
     <app-work-carousel [photos]="photos" appReveal="1" revealFrom="end" />
   </div>
 </section>
+
+<!-- ============ REVIEWS (only once there are approved reviews) ============ -->
+<app-reviews-section />
 }
 
 @defer (on immediate; hydrate on idle) {

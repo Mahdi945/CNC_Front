@@ -6,10 +6,11 @@ import { Icon } from '../../shared/icon';
 import { Reveal } from '../../shared/reveal';
 import { Spotlight } from '../../shared/spotlight';
 import { CtaBanner } from '../../shared/cta-banner';
+import { ControllerStrip } from '../../shared/controller-strip';
 
 @Component({
   selector: 'app-services-page',
-  imports: [RouterLink, Icon, Reveal, Spotlight, CtaBanner],
+  imports: [RouterLink, Icon, Reveal, Spotlight, CtaBanner, ControllerStrip],
   template: `
     <header class="page-hero bg-grid">
       <div class="container hero-enter">
@@ -53,7 +54,9 @@ import { CtaBanner } from '../../shared/cta-banner';
       }
     </div>
 
-    <section class="section section--alt">
+    <app-controller-strip />
+
+    <section class="section">
       <div class="container">
         <div class="section-head section-head--center" appReveal revealFrom="blur">
           <p class="eyebrow">{{ t().machinesSection.eyebrow }}</p>

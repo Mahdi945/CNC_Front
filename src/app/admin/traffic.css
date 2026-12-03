@@ -1,0 +1,332 @@
+.head p {
+  max-width: 760px;
+  margin: 6px 0 0;
+}
+
+/* Period: one row, above everything it scopes */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+
+.range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  --icon-size: 16px;
+}
+
+.range:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.range.on {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.refresh {
+  margin-inline-start: auto;
+}
+
+.alert {
+  margin-bottom: 16px;
+}
+
+/* While a new period loads, the old figures stay in place, dimmed */
+.body {
+  display: grid;
+  gap: 16px;
+  transition: opacity 0.2s;
+}
+
+.body.busy {
+  opacity: 0.55;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  --icon-size: 22px;
+}
+
+.notice app-icon {
+  color: var(--accent);
+}
+
+/* KPI tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.t-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  --icon-size: 18px;
+}
+
+.t-label app-icon {
+  color: var(--accent);
+}
+
+.t-value {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.t-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.82rem;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--muted);
+  --icon-size: 15px;
+}
+
+.delta[data-dir='up'] {
+  color: var(--success);
+}
+
+.delta[data-dir='down'] {
+  color: var(--danger);
+}
+
+/* Charts */
+.small {
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-family: var(--font-body);
+}
+
+.chart-wrap {
+  position: relative;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.base {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  fill: var(--chart-1);
+  transition: opacity 0.15s;
+}
+
+.bar.dim {
+  opacity: 0.35;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.band {
+  fill: var(--surface-2);
+}
+
+.band-key {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  vertical-align: -1px;
+}
+
+.tooltip {
+  position: absolute;
+  translate: -50% calc(-100% - 10px);
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cap::first-letter {
+  text-transform: uppercase;
+}
+
+/* Table view of the daily chart */
+.table-view {
+  margin-top: 12px;
+}
+
+.table-view summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.tv-scroll {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 10px;
+}
+
+.table-view table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-view th,
+.table-view td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+.table-view th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Two panels side by side */
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.stack {
+  display: grid;
+  gap: 22px;
+}
+
+.stack .panel-title {
+  margin-bottom: 10px;
+}
+
+.hint {
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+}
+
+.hint code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-size: 0.8rem;
+}
+
+.contacts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contacts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contacts .icon-tile {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  --icon-size: 18px;
+}
+
+.c-label {
+  flex: 1;
+  color: var(--text-2);
+}
+
+.contacts strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+@media (max-width: 1100px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .t-value {
+    font-size: 1.8rem;
+  }
+}

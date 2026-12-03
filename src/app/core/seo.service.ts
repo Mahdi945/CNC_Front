@@ -87,6 +87,14 @@ export class Seo {
         { '@type': 'Country', name: 'Tunisia' },
         ...SERVICE_AREA.map((name) => ({ '@type': 'City', name })),
       ],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: SITE.hours.days.map((d) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d]),
+          opens: SITE.hours.opens,
+          closes: SITE.hours.closes,
+        },
+      ],
       knowsLanguage: ['fr', 'ar', 'en'],
       sameAs: [SITE.social.linkedin, SITE.social.facebook],
       hasOfferCatalog: {

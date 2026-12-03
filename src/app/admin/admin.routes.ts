@@ -14,6 +14,8 @@ export const adminRoutes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./dashboard').then((m) => m.Dashboard) },
       { path: 'demandes/:id', loadComponent: () => import('./request-detail').then((m) => m.RequestDetail) },
+      { path: 'statistiques', loadComponent: () => import('./traffic').then((m) => m.TrafficPage) },
+      { path: 'avis', loadComponent: () => import('./reviews').then((m) => m.ReviewsPage) },
     ],
   },
 ];

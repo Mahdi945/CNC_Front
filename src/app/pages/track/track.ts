@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n.service';
 import { Api, PublicRequest, RequestStatus } from '../../core/api.service';
 import { Icon, IconName } from '../../shared/icon';
 import type { Dict } from '../../core/i18n/fr';
+import { Analytics } from '../../core/analytics.service';
 
 const FLOW: RequestStatus[] = ['new', 'scheduled', 'in_progress', 'done'];
 const ICONS: Record<RequestStatus, IconName> = {
@@ -80,6 +81,70 @@ const ICONS: Record<RequestStatus, IconName> = {
               </ol>
             }
 
+            @if (r.review?.allowed && !reviewDone()) {
+              <!-- Review: only for a finished job, once -->
+              <form class="review" id="avis" (submit)="$event.preventDefault(); sendReview()" novalidate>
+                <div class="rv-head">
+                  <span class="icon-tile"><app-icon name="star" /></span>
+                  <div>
+                    <h2 class="h3">{{ t().track.review.title }}</h2>
+                    <p class="muted">{{ t().track.review.lead }}</p>
+                  </div>
+                </div>
+
+                <fieldset class="pick" [class.bad]="reviewError() === 'rating'" (mouseleave)="hoverStar.set(0)">
+                  <legend>{{ t().track.review.rating }}</legend>
+                  <div class="pick-row">
+                    <div class="stars-input" dir="ltr">
+                      @for (n of [1, 2, 3, 4, 5]; track n) {
+                        <label [class.on]="n <= (hoverStar() || rating())" (mouseenter)="hoverStar.set(n)">
+                          <input type="radio" name="rating" [value]="n" [checked]="rating() === n" (change)="setRating(n)"
+                            [attr.aria-label]="n + ' / 5 — ' + t().track.review.ratings[n - 1]" />
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.85 6.05 6.6.8-4.87 4.56 1.27 6.54L12 17.3l-5.85 3.25 1.27-6.54L2.55 9.45l6.6-.8z" /></svg>
+                        </label>
+                      }
+                    </div>
+                    @let shownStar = hoverStar() || rating();
+                    <span class="pick-label" aria-hidden="true">{{ shownStar ? t().track.review.ratings[shownStar - 1] : '' }}</span>
+                  </div>
+                  @if (reviewError() === 'rating') { <p class="field-error">{{ t().track.review.errorRating }}</p> }
+                </fieldset>
+
+                <div class="field">
+                  <label for="rv-comment">{{ t().track.review.comment }} <span class="muted">({{ t().common.optional }})</span></label>
+                  <textarea id="rv-comment" class="input" rows="4" maxlength="800" [placeholder]="t().track.review.commentPh"
+                    [value]="comment()" (input)="comment.set(val($event))"></textarea>
+                </div>
+                <div class="field">
+                  <label for="rv-name">{{ t().track.review.name }}</label>
+                  <input id="rv-name" class="input" maxlength="60" autocomplete="organization" [placeholder]="t().track.review.namePh"
+                    [value]="reviewName()" (input)="onName($event)"
+                    [attr.aria-invalid]="reviewError() === 'name'" aria-describedby="rv-name-hint" />
+                  <small id="rv-name-hint" class="muted">{{ t().track.review.nameHint }}</small>
+                  @if (reviewError() === 'name') { <p class="field-error">{{ t().track.review.errorName }}</p> }
+                </div>
+
+                @if (reviewError() === 'server') {
+                  <div class="alert" role="alert"><app-icon name="alert" /><span>{{ t().track.review.error }}</span></div>
+                }
+                <div class="rv-send">
+                  <button class="btn btn--primary" type="submit" [disabled]="sendingReview()">
+                    <app-icon [name]="sendingReview() ? 'loader' : 'star'" [class.spin]="sendingReview()" />
+                    {{ sendingReview() ? t().track.review.sending : t().track.review.send }}
+                  </button>
+                  <small class="muted">{{ t().track.review.publishNote }}</small>
+                </div>
+              </form>
+            } @else if (reviewDone() || r.review?.sent) {
+              <div class="review thanks" id="avis" role="status">
+                <span class="icon-tile ok"><app-icon name="circle-check" /></span>
+                <div>
+                  <strong>{{ reviewDone() ? t().track.review.thanksTitle : t().track.review.already }}</strong>
+                  @if (reviewDone()) { <p class="muted">{{ t().track.review.thanksText }}</p> }
+                </div>
+              </div>
+            }
+
             <h2 class="h3">{{ t().track.history }}</h2>
             <ul class="history">
               @for (h of historyDesc(); track $index) {
@@ -132,6 +197,34 @@ const ICONS: Record<RequestStatus, IconName> = {
     .hdot { --c: var(--electric); width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
     .help { display: flex; gap: 8px; align-items: center; justify-content: center; }
     .help a { color: var(--accent); font-weight: 600; }
+    /* Review */
+    .review { display: grid; gap: 18px; padding: clamp(18px, 3vw, 26px); border-radius: var(--radius-lg);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+      scroll-margin-top: 96px; animation: up .5s var(--ease); }
+    .rv-head { display: flex; gap: 14px; align-items: flex-start; }
+    .rv-head p { margin: 4px 0 0; }
+    .rv-head .icon-tile { flex: none; }
+    .pick { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
+    .pick legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+    .pick-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .stars-input { display: inline-flex; gap: 4px; }
+    .stars-input label { position: relative; display: grid; cursor: pointer; padding: 2px; border-radius: 8px; }
+    .stars-input input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+    .stars-input svg { width: 38px; height: 38px; transition: transform .15s var(--ease); }
+    .stars-input path { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.2; transition: fill .15s, stroke .15s; }
+    .stars-input label.on path { fill: #f5a524; stroke: #e08e0b; }
+    .stars-input label:hover svg { transform: scale(1.12); }
+    .stars-input label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pick-label { min-height: 1.4em; font-weight: 700; color: var(--accent); }
+    .pick.bad .stars-input path { stroke: var(--danger); }
+    textarea.input { resize: vertical; min-height: 110px; }
+    .field small { display: block; margin-top: 6px; }
+    .rv-send { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .thanks { display: flex; align-items: center; gap: 14px; border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+      background: color-mix(in srgb, var(--success) 8%, var(--surface)); }
+    .thanks p { margin: 4px 0 0; }
+    .icon-tile.ok { flex: none; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+    @media (prefers-reduced-motion: reduce) { .stars-input svg { transition: none; } }
     @media (max-width: 760px) { .search { grid-template-columns: 1fr; } .flow .lbl { font-size: .75rem; } }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -157,6 +250,21 @@ export class TrackPage {
   protected readonly loading = signal(false);
   protected readonly error = signal<'notFound' | 'server' | null>(null);
   protected readonly request = signal<PublicRequest | null>(null);
+  /** The contact that found the request (the review is checked with it again) */
+  private searchedContact = '';
+  /** Tracking code the review form belongs to */
+  private reviewFor = '';
+
+  // Review form
+  protected readonly rating = signal(0);
+  protected readonly hoverStar = signal(0);
+  protected readonly comment = signal('');
+  protected readonly reviewName = signal('');
+  protected readonly sendingReview = signal(false);
+  protected readonly reviewError = signal<'rating' | 'name' | 'server' | null>(null);
+  protected readonly reviewDone = signal(false);
+  private readonly doc = inject(DOCUMENT);
+  private readonly tracker = inject(Analytics);
 
   protected readonly flowIndex = computed(() => {
     const s = this.request()?.status;
@@ -187,7 +295,22 @@ export class TrackPage {
     this.api.track(code, contact).subscribe({
       next: (r) => {
         this.request.set(r);
+        // A new search starts a fresh review form (nothing typed for another request stays there)
+        if (r.trackingCode !== this.reviewFor) {
+          this.reviewFor = r.trackingCode;
+          this.rating.set(0);
+          this.comment.set('');
+          this.reviewName.set('');
+          this.reviewError.set(null);
+          this.reviewDone.set(false);
+        }
+        this.searchedContact = contact;
         this.loading.set(false);
+        this.tracker.event('track');
+        // Opened from the "leave a review" e-mail button (#avis): go straight to the form
+        if (r.review?.allowed && this.doc.defaultView?.location.hash === '#avis') {
+          setTimeout(() => this.doc.getElementById('avis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+        }
       },
       error: (e: HttpErrorResponse) => {
         this.request.set(null);
@@ -195,6 +318,54 @@ export class TrackPage {
         this.error.set(e.status === 404 ? 'notFound' : 'server');
       },
     });
+  }
+
+  protected setRating(n: number): void {
+    this.rating.set(n);
+    if (this.reviewError() === 'rating') this.reviewError.set(null);
+  }
+
+  protected onName(e: Event): void {
+    this.reviewName.set(this.val(e));
+    if (this.reviewError() === 'name') this.reviewError.set(null);
+  }
+
+  protected sendReview(): void {
+    const r = this.request();
+    if (!r || this.sendingReview()) return;
+    if (!this.rating()) {
+      this.reviewError.set('rating');
+      return;
+    }
+    if (this.reviewName().trim().length < 2) {
+      this.reviewError.set('name');
+      this.doc.getElementById('rv-name')?.focus();
+      return;
+    }
+    this.reviewError.set(null);
+    this.sendingReview.set(true);
+    this.api
+      .sendReview({
+        code: r.trackingCode,
+        contact: this.searchedContact,
+        rating: this.rating(),
+        comment: this.comment().trim(),
+        name: this.reviewName().trim(),
+        language: this.i18n.lang(),
+      })
+      .subscribe({
+        next: () => {
+          this.sendingReview.set(false);
+          this.reviewDone.set(true);
+          this.tracker.event('review_sent');
+        },
+        error: (e: HttpErrorResponse) => {
+          this.sendingReview.set(false);
+          // Already reviewed (another tab, another device): show it as sent
+          if (e.status === 409) this.request.set({ ...r, review: { allowed: false, sent: true, rating: null } });
+          else this.reviewError.set('server');
+        },
+      });
   }
 
   protected machineName(key: string): string {

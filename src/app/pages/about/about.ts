@@ -37,6 +37,24 @@ import { CtaBanner } from '../../shared/cta-banner';
       </div>
     </section>
 
+    <section class="section career-section">
+      <div class="container">
+        <div class="section-head" appReveal revealFrom="blur">
+          <p class="eyebrow">{{ t().about.careerEyebrow }}</p>
+          <h2 class="h2">{{ t().about.careerTitle }}</h2>
+        </div>
+        <ol class="career">
+          @for (c of t().about.career; track c.title; let i = $index) {
+            <li class="card step" [appReveal]="i" revealFrom="zoom">
+              <span class="icon-tile"><app-icon [name]="careerIcons[i]" /></span>
+              <h3 class="h3">{{ c.title }}</h3>
+              <p class="muted">{{ c.text }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
     <section class="section section--alt">
       <div class="container">
         <div class="section-head" appReveal revealFrom="blur">
@@ -77,6 +95,12 @@ import { CtaBanner } from '../../shared/cta-banner';
     .paras { display: grid; gap: 18px; color: var(--text-2); font-size: 1.06rem; }
     .paras .first { font-size: 1.25rem; color: var(--text); font-weight: 550; }
     .values { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .career-section { padding-top: 0; }
+    .career { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: c; }
+    .career .step { position: relative; display: grid; gap: 12px; align-content: start; padding: 26px; overflow: hidden; }
+    .career .step::after { counter-increment: c; content: '0' counter(c); position: absolute; top: 18px; inset-inline-end: 22px;
+      font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; color: var(--border-strong); opacity: .7; }
+    @media (max-width: 900px) { .career { grid-template-columns: 1fr; } }
     .value { display: grid; gap: 12px; align-content: start; padding: 26px; overflow: hidden; }
     .zone { display: flex; gap: 20px; align-items: center; margin-top: 24px; padding: 26px; }
     .zone > div { flex: 1; display: grid; gap: 6px; }
@@ -92,6 +116,7 @@ export class AboutPage {
   protected readonly site = SITE;
   protected readonly portrait = PORTRAIT;
   protected readonly icons = ['scan', 'user', 'shield', 'graduation'] as const;
+  protected readonly careerIcons = ['building', 'factory', 'medical'] as const;
   protected readonly src = src;
   protected readonly srcset = srcset;
 }

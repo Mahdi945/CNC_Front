@@ -1,16 +1,17 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, OnDestroy, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { I18n } from '../../core/i18n/i18n.service';
 import { Api } from '../../core/api.service';
 import { SITE } from '../../core/site';
-import { MACHINES, MachineKey } from '../../core/content';
+import { CONTROLLERS, MACHINES, MachineKey } from '../../core/content';
 import type { Dict } from '../../core/i18n/fr';
 import { Icon } from '../../shared/icon';
 import { shrinkPhoto } from '../../shared/shrink-photo';
 import { Modal } from '../../shared/modal';
 import { GOVERNORATES } from '../../core/governorates';
 import { AddressField, joinAddress } from './address-field';
+import { Analytics } from '../../core/analytics.service';
 
 type RequestType = keyof Dict['request']['types'];
 type Urgency = keyof Dict['request']['urgency'];
@@ -47,14 +48,18 @@ const GOVERNORATE_NAMES = GOVERNORATES.map((g) => g.fr);
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestPage implements OnDestroy {
-  /** Pre-selection from links: /demande?machine=cnc_lathe&type=training */
+  /** Pre-selection from links: /demande?machine=cnc_lathe&type=training&controller=fanuc */
   readonly machine = input<string>();
   readonly type = input<string>();
+  readonly controller = input<string>();
 
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   private readonly api = inject(Api);
   private readonly doc = inject(DOCUMENT);
+  private readonly tracker = inject(Analytics);
+  /** Steps already counted for the statistics (each one once per visit of the form) */
+  private readonly stepsSeen = new Set<number>();
   protected readonly site = SITE;
   protected readonly machines = MACHINES;
   protected readonly types: RequestType[] = ['repair', 'maintenance', 'installation', 'programming', 'retrofit', 'training', 'other'];
@@ -136,6 +141,14 @@ export class RequestPage implements OnDestroy {
   });
 
   constructor() {
+    // Statistics: how far visitors get in the form
+    effect(() => {
+      const step = this.step();
+      if (step > 0 && !this.stepsSeen.has(step)) {
+        this.stepsSeen.add(step);
+        this.tracker.event(step === 1 ? 'form_step2' : 'form_step3');
+      }
+    });
     effect(() => {
       const m = this.machine();
       if (m && MACHINES.some((x) => x.key === m)) this.f.machineCategory.set(m as MachineKey);
@@ -143,6 +156,10 @@ export class RequestPage implements OnDestroy {
     effect(() => {
       const t = this.type();
       if (t && this.types.includes(t as RequestType)) this.f.type.set(t as RequestType);
+    });
+    effect(() => {
+      const c = CONTROLLERS.find((x) => x.key === this.controller());
+      if (c) untracked(() => !this.f.controller() && this.f.controller.set(c.label));
     });
   }
 
@@ -257,6 +274,7 @@ export class RequestPage implements OnDestroy {
           this.result.set(event.body?.trackingCode ?? null);
           this.sending.set(false);
           this.successOpen.set(true);
+          this.tracker.event('form_sent');
           this.scrollToForm();
         }
       },
@@ -327,6 +345,7 @@ export class RequestPage implements OnDestroy {
     this.successOpen.set(false);
     this.touched.set(false);
     this.step.set(0);
+    this.stepsSeen.clear();
   }
 
   protected value(e: Event): string {

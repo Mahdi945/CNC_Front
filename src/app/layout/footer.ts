@@ -5,10 +5,11 @@ import { SITE } from '../core/site';
 import { SERVICES } from '../core/content';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
+import { Hours } from '../shared/hours';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, Icon, Logo],
+  imports: [RouterLink, Icon, Logo, Hours],
   template: `
     <footer class="footer">
       <div class="glow" aria-hidden="true"></div>
@@ -47,6 +48,7 @@ import { Logo } from '../shared/logo';
           <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener"><app-icon name="whatsapp" /><span class="ltr">{{ site.whatsappDisplay }}</span></a>
           <a [href]="'mailto:' + site.email"><app-icon name="mail" /><span>{{ site.email }}</span></a>
           <a [href]="site.mapsUrl" target="_blank" rel="noopener"><app-icon name="map-pin" /><span>{{ t().contact.addressValue }}</span></a>
+          <p class="hours"><app-icon name="clock" /><app-hours class="compact" /></p>
         </div>
       </div>
 
@@ -72,6 +74,7 @@ import { Logo } from '../shared/logo';
     nav a:hover, .contact a:hover { color: var(--accent); }
     .contact a { display: flex; gap: 10px; align-items: flex-start; --icon-size: 18px; }
     .contact app-icon { color: var(--accent); margin-top: 3px; }
+    .hours { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; color: var(--text-2); --icon-size: 18px; }
     .bottom { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px;
       padding-block: 24px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
     .admin { display: inline-flex; align-items: center; gap: 6px; padding-block: 6px; --icon-size: 14px; opacity: .7; }

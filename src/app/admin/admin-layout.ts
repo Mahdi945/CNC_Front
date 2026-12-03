@@ -15,7 +15,11 @@ import { AdminService } from './admin.service';
       <div class="inner">
         <a routerLink="/admin" class="brand"><app-logo /><span class="tag">Espace admin</span></a>
         <nav>
-          <a routerLink="/admin" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="chart" /><span>Tableau de bord</span></a>
+          <a routerLink="/admin" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="inbox" /><span>Demandes</span></a>
+          <a routerLink="/admin/statistiques" routerLinkActive="on"><app-icon name="chart" /><span>Statistiques</span></a>
+          <a routerLink="/admin/avis" routerLinkActive="on"><app-icon name="star" /><span>Avis</span>
+            @if (admin.pendingReviews() > 0) { <b class="count" [attr.aria-label]="admin.pendingReviews() + ' en attente'">{{ admin.pendingReviews() }}</b> }
+          </a>
           <a href="/fr" target="_blank"><app-icon name="external" /><span>Voir le site</span></a>
         </nav>
         <div class="tools">
@@ -38,6 +42,8 @@ import { AdminService } from './admin.service';
     nav { display: flex; gap: 4px; margin-inline: auto; }
     nav a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; color: var(--text-2); font-weight: 600; --icon-size: 18px; }
     nav a:hover, nav a.on { background: var(--surface-2); color: var(--text); }
+    .count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: var(--on-accent);
+      font-size: .72rem; line-height: 20px; text-align: center; }
     .tools { display: flex; align-items: center; gap: 10px; }
     .who { font-size: .85rem; }
     main { width: min(100% - 32px, 1360px); margin-inline: auto; padding-block: 28px 64px; }
@@ -53,5 +59,7 @@ export class AdminLayout {
     inject(I18n).use('fr');
     inject(Title).setTitle('Espace admin — CNC Service');
     inject(Meta).updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    // Number of reviews waiting for approval, for the menu badge
+    this.admin.reviews('pending').subscribe({ error: () => undefined });
   }
 }

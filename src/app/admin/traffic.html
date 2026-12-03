@@ -1,0 +1,166 @@
+<div class="head">
+  <div>
+    <h1 class="h2">Statistiques du site</h1>
+    <p class="muted">Qui visite le site, d’où viennent les visiteurs et ce qu’ils font. Sans cookie ni adresse IP enregistrée ; vos propres visites depuis ce navigateur ne sont pas comptées.</p>
+  </div>
+</div>
+
+<!-- Filter row: the period scopes everything below -->
+<div class="filters" role="group" aria-label="Période">
+  @for (d of ranges; track d) {
+    <button type="button" class="range" [class.on]="days() === d" [attr.aria-pressed]="days() === d" (click)="setDays(d)">
+      @if (days() === d) { <app-icon name="check" /> }{{ d }} derniers jours
+    </button>
+  }
+  <button type="button" class="btn btn--sm refresh" (click)="load()"><app-icon name="refresh" [class.spin]="loading()" />Actualiser</button>
+</div>
+
+@if (error()) {
+  <div class="alert" role="alert"><app-icon name="alert" /><span>Impossible de charger les statistiques. Vérifiez votre connexion et réessayez.</span></div>
+}
+
+@if (data(); as d) {
+  <div class="body" [class.busy]="loading()">
+    @if (empty()) {
+      <div class="panel notice"><app-icon name="chart" /><span>Aucune visite enregistrée sur cette période pour l’instant. Le comptage commence avec la mise en ligne de cette version du site.</span></div>
+    }
+
+    <!-- ============ KPI row ============ -->
+    <section class="tiles">
+      @for (k of tiles(); track k.label) {
+        <div class="panel tile">
+          <span class="t-label"><app-icon [name]="k.icon" />{{ k.label }}</span>
+          <strong class="t-value">{{ k.value }}</strong>
+          <span class="t-foot">
+            @if (k.delta; as dl) {
+              <span class="delta" [attr.data-dir]="dl.dir">
+                <app-icon [name]="dl.dir === 'down' ? 'trend-down' : 'trend-up'" />{{ dl.text }}
+              </span>
+              <span class="muted">vs {{ d.days }} jours précédents</span>
+            } @else {
+              <span class="muted">{{ k.hint }}</span>
+            }
+          </span>
+        </div>
+      }
+    </section>
+
+    <!-- ============ Visitors per day ============ -->
+    <section class="panel">
+      <h2 class="panel-title">Visiteurs par jour <span class="muted small">{{ n(d.totals.visitors) }} sur {{ d.days }} jours</span></h2>
+      <div class="chart-wrap">
+        <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" class="chart" role="img" [attr.aria-label]="'Visiteurs par jour sur les ' + d.days + ' derniers jours'" (mouseleave)="hoverDay.set(null)">
+          @for (t of daily().ticks; track $index) {
+            <line [attr.x1]="PAD.l" [attr.x2]="W - PAD.r" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
+            <text [attr.x]="PAD.l - 8" [attr.y]="t.y + 4" class="axis" text-anchor="end">{{ t.v }}</text>
+          }
+          @for (b of daily().bars; track b.date; let i = $index) {
+            @if (b.path) { <path class="bar" [class.dim]="hoverDay() !== null && hoverDay() !== i" [attr.d]="b.path" /> }
+            @if (b.tick) { <text [attr.x]="b.x + b.w / 2" [attr.y]="H - 6" class="axis" text-anchor="middle">{{ b.label }}</text> }
+            <rect class="hit" [attr.x]="b.slotX" [attr.y]="PAD.t" [attr.width]="b.slotW" [attr.height]="H - PAD.t - PAD.b" (mouseenter)="hoverDay.set(i)" />
+          }
+          <line [attr.x1]="PAD.l" [attr.x2]="W - PAD.r" [attr.y1]="daily().baseline" [attr.y2]="daily().baseline" class="base" />
+        </svg>
+        @if (hoverDay() !== null) {
+          @let b = daily().bars[hoverDay()!];
+          <div class="tooltip" [style.left.%]="((b.x + b.w / 2) / W) * 100" [style.top.%]="(b.y / H) * 100">
+            <strong>{{ b.visitors }} visiteur{{ b.visitors > 1 ? 's' : '' }}</strong>
+            <span class="muted">{{ b.views }} page{{ b.views > 1 ? 's' : '' }} vue{{ b.views > 1 ? 's' : '' }}</span>
+            <span class="muted cap">{{ b.long }}</span>
+          </div>
+        }
+      </div>
+      <details class="table-view">
+        <summary>Voir les chiffres jour par jour</summary>
+        <div class="tv-scroll">
+          <table>
+            <thead><tr><th>Jour</th><th>Visiteurs</th><th>Pages vues</th></tr></thead>
+            <tbody>
+              @for (b of daily().bars; track b.date) {
+                <tr><td class="cap">{{ b.long }}</td><td>{{ b.visitors }}</td><td>{{ b.views }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ Where from / which pages ============ -->
+    <section class="two">
+      <div class="panel">
+        <h2 class="panel-title">D’où viennent les visiteurs <span class="muted small">{{ n(d.totals.visits) }} visites</span></h2>
+        <app-rank-bars [rows]="sources()" />
+        <p class="hint muted">« Accès direct » : adresse tapée, favori, lien ouvert depuis une application ou un e-mail. Astuce : ajoutez <code>?utm_source=nom</code> à l’adresse du site dans vos publications (Facebook, carte de visite, fiche Google) pour les reconnaître ici.</p>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">Pages les plus vues <span class="muted small">pages vues · visiteurs</span></h2>
+        <app-rank-bars [rows]="pages()" />
+      </div>
+    </section>
+
+    <!-- ============ Form funnel / contacts ============ -->
+    <section class="two">
+      <div class="panel">
+        <h2 class="panel-title">Du formulaire à la demande <span class="muted small">visiteurs à chaque étape</span></h2>
+        <app-rank-bars [rows]="funnel()" />
+        <p class="hint muted">Une forte baisse entre deux étapes montre où les visiteurs abandonnent.</p>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">Prises de contact depuis le site</h2>
+        <ul class="contacts" role="list">
+          @for (c of contacts(); track c.label) {
+            <li><span class="icon-tile"><app-icon [name]="c.icon" /></span><span class="c-label">{{ c.label }}</span><strong>{{ n(c.value) }}</strong></li>
+          }
+        </ul>
+        <p class="hint muted">Un clic sur « Appeler » ou WhatsApp ouvre l’application du visiteur : l’appel lui-même n’est pas vérifiable.</p>
+      </div>
+    </section>
+
+    <!-- ============ When / devices / countries / languages ============ -->
+    <section class="two">
+      <div class="panel">
+        <h2 class="panel-title">Heures de visite <span class="muted small">pages vues, heure de Tunisie</span></h2>
+        <div class="chart-wrap">
+          @let hc = hours();
+          <svg [attr.viewBox]="'0 0 ' + HW + ' ' + HH" class="chart" role="img" aria-label="Pages vues selon l’heure de la journée" (mouseleave)="hoverHour.set(null)">
+            <rect class="band" [attr.x]="hc.band.x" [attr.y]="hc.band.y" [attr.width]="hc.band.w" [attr.height]="hc.band.h" />
+            @for (t of hc.ticks; track $index) {
+              <line [attr.x1]="hc.P.l" [attr.x2]="HW - hc.P.r" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
+              <text [attr.x]="hc.P.l - 6" [attr.y]="t.y + 4" class="axis" text-anchor="end">{{ t.v }}</text>
+            }
+            @for (b of hc.bars; track b.h) {
+              @if (b.path) { <path class="bar" [class.dim]="hoverHour() !== null && hoverHour() !== b.h" [attr.d]="b.path" /> }
+              @if (b.h % 4 === 0) { <text [attr.x]="b.x + b.w / 2" [attr.y]="HH - 6" class="axis" text-anchor="middle">{{ b.h }}h</text> }
+              <rect class="hit" [attr.x]="b.slotX" [attr.y]="hc.P.t" [attr.width]="b.slotW" [attr.height]="HH - hc.P.t - hc.P.b" (mouseenter)="hoverHour.set(b.h)" />
+            }
+            <line [attr.x1]="hc.P.l" [attr.x2]="HW - hc.P.r" [attr.y1]="hc.baseline" [attr.y2]="hc.baseline" class="base" />
+          </svg>
+          @if (hoverHour() !== null) {
+            @let hb = hc.bars[hoverHour()!];
+            <div class="tooltip" [style.left.%]="((hb.x + hb.w / 2) / HW) * 100" [style.top.%]="(hb.y / HH) * 100">
+              <strong>{{ hb.count }} page{{ hb.count > 1 ? 's' : '' }} vue{{ hb.count > 1 ? 's' : '' }}</strong>
+              <span class="muted">de {{ hb.h }} h à {{ hb.h + 1 }} h</span>
+            </div>
+          }
+        </div>
+        <p class="hint muted"><span class="band-key" aria-hidden="true"></span>Zone grisée : vos heures d’ouverture (8 h – 20 h).</p>
+      </div>
+      <div class="panel stack">
+        <div>
+          <h2 class="panel-title">Appareils</h2>
+          <app-rank-bars [rows]="devices()" />
+        </div>
+        <div>
+          <h2 class="panel-title">Pays</h2>
+          <app-rank-bars [rows]="countries()" />
+        </div>
+        <div>
+          <h2 class="panel-title">Langue du site</h2>
+          <app-rank-bars [rows]="languages()" />
+        </div>
+      </div>
+    </section>
+  </div>
+} @else if (loading()) {
+  <div class="panel empty"><app-icon name="loader" class="spin" /><span>Chargement…</span></div>
+}

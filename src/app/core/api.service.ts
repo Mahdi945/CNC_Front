@@ -16,6 +16,25 @@ export interface PublicRequest {
   createdAt: string;
   updatedAt: string;
   history: { status: RequestStatus; at: string }[];
+  /** allowed: the job is done and no review was sent yet */
+  review?: { allowed: boolean; sent: boolean; rating: number | null };
+}
+
+export interface PublicReview {
+  id: string;
+  rating: number;
+  comment: string;
+  name: string;
+  city: string;
+  machineCategory: string;
+  language: string;
+  createdAt: string;
+}
+
+export interface ReviewList {
+  items: PublicReview[];
+  count: number;
+  average: number | null;
 }
 
 /** Calls to the public part of the backend (no login needed). */
@@ -35,5 +54,15 @@ export class Api {
   /** POST so the customer's e-mail or phone never appears in URLs or server logs. */
   track(code: string, contact: string): Observable<PublicRequest> {
     return this.http.post<PublicRequest>(`${this.base}/api/requests/track`, { code, contact });
+  }
+
+  /** Approved reviews, newest first */
+  reviews(): Observable<ReviewList> {
+    return this.http.get<ReviewList>(`${this.base}/api/reviews`);
+  }
+
+  /** Review of a finished request (same code + contact as the tracking page) */
+  sendReview(body: { code: string; contact: string; rating: number; comment: string; name: string; language: string }): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(`${this.base}/api/reviews`, body);
   }
 }

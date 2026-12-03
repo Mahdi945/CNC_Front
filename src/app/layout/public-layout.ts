@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { I18n } from '../core/i18n/i18n.service';
 import { Seo } from '../core/seo.service';
+import { Analytics } from '../core/analytics.service';
 import { PageKey } from '../core/site';
 import { Header } from './header';
 import { Footer } from './footer';
@@ -28,6 +29,8 @@ export class PublicLayout {
     const route = inject(ActivatedRoute);
     const i18n = inject(I18n);
     const seo = inject(Seo);
+    // Visit statistics (browser only, public pages only)
+    inject(Analytics).start(inject(DestroyRef));
 
     const page = toSignal(
       router.events.pipe(
