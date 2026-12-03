@@ -14,7 +14,7 @@
     {
       "source": "/",
       "destination": "/fr",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/:lang(fr|ar|en)/realisations",

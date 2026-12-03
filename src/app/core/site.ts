@@ -16,6 +16,8 @@ export const SITE = {
     street: 'Bir El Bey',
     locality: 'Hammam Lif',
     region: 'Ben Arous',
+    /** Centre of Bir El Bey (OpenStreetMap). Replace with the workshop's exact point if wanted. */
+    geo: { lat: 36.7106, lng: 10.3738 },
     country: 'TN',
   },
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Bir+El+Bey+Hammam+Lif+Ben+Arous+Tunisie',

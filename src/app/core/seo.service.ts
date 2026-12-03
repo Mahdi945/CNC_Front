@@ -81,6 +81,8 @@ export class Seo {
         addressRegion: SITE.address.region,
         addressCountry: SITE.address.country,
       },
+      geo: { '@type': 'GeoCoordinates', latitude: SITE.address.geo.lat, longitude: SITE.address.geo.lng },
+      hasMap: `https://www.google.com/maps/search/?api=1&query=${SITE.address.geo.lat},${SITE.address.geo.lng}`,
       areaServed: [
         { '@type': 'Country', name: 'Tunisia' },
         ...SERVICE_AREA.map((name) => ({ '@type': 'City', name })),
