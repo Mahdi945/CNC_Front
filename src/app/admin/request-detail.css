@@ -291,6 +291,27 @@ button.ph--msg:hover {
   border-color: var(--danger);
 }
 
+/* Delete confirmation window */
+.btn--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.btn--danger:hover {
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+  border-color: transparent;
+}
+
+.modal-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .zoom {
   position: fixed;
   inset: 0;

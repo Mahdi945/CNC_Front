@@ -5,6 +5,7 @@ import { Icon } from '../shared/icon';
 import { RequestStatus } from '../core/api.service';
 import { AdminRequest, AdminService, Notification } from './admin.service';
 import { MapTarget, accuracyLabel, addressQuery, isMapsUrl, mapsDirectionsUrl, mapsEmbedUrl, mapsOpenUrl, parsePoint } from '../shared/geo';
+import { Modal } from '../shared/modal';
 import { LANG_LABEL, STATUS, STATUSES, URGENCY, fmtDate, machineLabel, typeLabel } from './admin-labels';
 
 /** Browsers (except Safari) cannot display HEIC photos: those are offered as a download instead. */
@@ -30,7 +31,7 @@ const PLACE_SOURCE: Record<string, string> = {
 
 @Component({
   selector: 'app-request-detail',
-  imports: [RouterLink, Icon],
+  imports: [RouterLink, Icon, Modal],
   templateUrl: './request-detail.html',
   styleUrls: ['./admin-shell.css', './request-detail.css'],
   host: { '(document:keydown)': 'onKey($event)' },
@@ -72,6 +73,9 @@ export class RequestDetail {
   protected readonly notes = signal('');
   protected readonly notesState = signal<'saved' | 'dirty' | 'saving' | 'error'>('saved');
   protected readonly actionError = signal('');
+  /** Delete confirmation window, and the deletion in progress */
+  protected readonly confirmDelete = signal(false);
+  protected readonly deleting = signal(false);
 
   protected readonly digits = computed(() => {
     const d = (this.req()?.phone ?? '').replace(/\D/g, '');
@@ -245,13 +249,26 @@ export class RequestDetail {
     });
   }
 
+  protected askRemove(): void {
+    this.actionError.set('');
+    this.confirmDelete.set(true);
+  }
+
   protected remove(): void {
     const r = this.req();
-    if (!r || !confirm(`Supprimer définitivement la demande ${r.trackingCode} et ses photos ?`)) return;
+    if (!r || this.deleting()) return;
     this.actionError.set('');
+    this.deleting.set(true);
     this.admin.remove(r._id).subscribe({
-      next: () => this.router.navigate(['/admin']),
-      error: () => this.actionError.set('La suppression a échoué. Réessayez.'),
+      next: () => {
+        this.deleting.set(false);
+        this.confirmDelete.set(false);
+        this.router.navigate(['/admin']);
+      },
+      error: () => {
+        this.deleting.set(false);
+        this.actionError.set('La suppression a échoué. Vérifiez la connexion et réessayez.');
+      },
     });
   }
 

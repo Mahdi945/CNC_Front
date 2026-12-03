@@ -321,6 +321,17 @@ export const en: Dict = {
     back: 'Back',
     submit: 'Send request',
     sending: 'Sending…',
+    modal: {
+      sendingTitle: 'Sending your request…',
+      sendingText: 'Please wait and keep this page open.',
+      photos: 'Uploading photos: {p}%',
+      errorTitle: 'Your request was not sent',
+      invalidTitle: 'Please check your details',
+      retry: 'Try again',
+      call: 'Call',
+      fix: 'Fix it',
+      close: 'Close',
+    },
     privacy: 'Your information is only used to handle your request.',
     errors: {
       machine: 'Choose a machine type.',

@@ -447,6 +447,37 @@ legend {
   transition: transform 0.2s;
 }
 
+/* Upload progress in the "sending" window */
+.send-progress {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.send-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #ffb347);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+
+[dir='rtl'] .send-progress span {
+  transform-origin: right;
+}
+
+app-modal .code-box {
+  justify-self: center;
+  margin-top: 0;
+  padding: 16px 24px;
+}
+
+app-modal .code-box strong {
+  font-size: 1.7rem;
+}
+
 /* ---------- Success ---------- */
 .success {
   display: grid;

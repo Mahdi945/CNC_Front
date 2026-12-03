@@ -8,6 +8,7 @@ import { MACHINES, MachineKey } from '../../core/content';
 import type { Dict } from '../../core/i18n/fr';
 import { Icon } from '../../shared/icon';
 import { shrinkPhoto } from '../../shared/shrink-photo';
+import { Modal } from '../../shared/modal';
 import { GOVERNORATES } from '../../core/governorates';
 import { AddressField, joinAddress } from './address-field';
 
@@ -40,7 +41,7 @@ const GOVERNORATE_NAMES = GOVERNORATES.map((g) => g.fr);
 
 @Component({
   selector: 'app-request-page',
-  imports: [RouterLink, Icon, AddressField],
+  imports: [RouterLink, Icon, AddressField, Modal],
   templateUrl: './request.html',
   styleUrl: './request.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +92,10 @@ export class RequestPage implements OnDestroy {
   protected readonly serverError = signal<ErrorKey | null>(null);
   protected readonly result = signal<string | null>(null);
   protected readonly copied = signal(false);
+  /** The success window (the success panel stays behind it with the tracking code) */
+  protected readonly successOpen = signal(false);
+  /** Percentage shown while photos are uploading */
+  protected readonly percent = computed(() => Math.round(this.progress() * 100));
 
   // ---------- Place of the job: governorate (in f.city), town, street, number; sent as one address ----------
   protected readonly place = { town: signal(''), street: signal(''), number: signal('') };
@@ -251,6 +256,7 @@ export class RequestPage implements OnDestroy {
         if (event.type === HttpEventType.Response) {
           this.result.set(event.body?.trackingCode ?? null);
           this.sending.set(false);
+          this.successOpen.set(true);
           this.scrollToForm();
         }
       },
@@ -272,7 +278,7 @@ export class RequestPage implements OnDestroy {
           this.rejected.set(Object.fromEntries(known.map((k) => [k, values[k]])));
           this.touched.set(true);
           this.step.set([0, 1, 2].find((s) => !this.stepValid(s)) ?? 2);
-          this.focusFirstError();
+          // The error window takes the focus; the first wrong field gets it when the window closes
         }
         this.serverError.set(
           known.length || err.status === 400 ? 'invalid'
@@ -283,6 +289,22 @@ export class RequestPage implements OnDestroy {
         );
       },
     });
+  }
+
+  /** The error window was closed: lead the customer to what needs fixing */
+  protected errorClosed(): void {
+    const e = this.serverError();
+    this.serverError.set(null);
+    if (e === 'invalid') this.focusFirstError();
+    if (e === 'tooLarge') {
+      this.step.set(1);
+      this.scrollToForm();
+    }
+  }
+
+  protected retry(): void {
+    this.serverError.set(null);
+    this.submit();
   }
 
   protected async copy(code: string): Promise<void> {
@@ -302,6 +324,7 @@ export class RequestPage implements OnDestroy {
     for (const key of ['machineBrand', 'machineModel', 'controller', 'errorCode', 'description'] as const) this.f[key].set('');
     this.f.urgency.set('normal');
     this.result.set(null);
+    this.successOpen.set(false);
     this.touched.set(false);
     this.step.set(0);
   }

@@ -195,9 +195,6 @@
 
                 <p class="privacy muted"><app-icon name="lock" />{{ t().request.privacy }}</p>
 
-                @if (serverError(); as e) {
-                  <div class="alert" role="alert"><app-icon name="alert" /><span>{{ t().request.errors[e] }}</span></div>
-                }
               </div>
             }
           }
@@ -244,3 +241,56 @@
     </aside>
   </div>
 </section>
+
+<!-- ============ WINDOWS: sending, sent, not sent ============ -->
+@let m = t().request.modal;
+<app-modal [open]="sending()" tone="loading" [title]="m.sendingTitle">
+  <p>{{ m.sendingText }}</p>
+  @if (photos().length) {
+    <div class="send-progress" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100">
+      <span [style.transform]="'scaleX(' + progress() + ')'"></span>
+    </div>
+    <p class="small">{{ m.photos.replace('{p}', '' + percent()) }}</p>
+  }
+</app-modal>
+
+<app-modal [open]="successOpen()" tone="success" [title]="t().request.success.title" (closed)="successOpen.set(false)">
+  @if (result(); as code) {
+    <p>{{ t().request.success.text }}</p>
+    <div class="code-box">
+      <small>{{ t().request.success.code }}</small>
+      <strong class="ltr">{{ code }}</strong>
+      <button type="button" class="btn btn--sm" (click)="copy(code)">
+        <app-icon [name]="copied() ? 'check' : 'copy'" />{{ copied() ? t().request.success.copied : t().request.success.copy }}
+      </button>
+    </div>
+    <p class="muted small">{{ t().request.success.email }}</p>
+  }
+  @if (result(); as code) {
+    <div actions>
+      <a class="btn btn--primary" [routerLink]="i18n.link('suivi')" [queryParams]="{ code: code }" [state]="{ contact: f.email() }">
+        <app-icon name="search" />{{ t().request.success.track }}
+      </a>
+      <button type="button" class="btn" (click)="successOpen.set(false)">{{ m.close }}</button>
+    </div>
+  }
+</app-modal>
+
+<app-modal [open]="!!serverError()" tone="error" [title]="serverError() === 'invalid' ? m.invalidTitle : m.errorTitle" (closed)="errorClosed()">
+  @if (serverError(); as e) {
+    <p>{{ t().request.errors[e] }}</p>
+  }
+  @if (serverError(); as e) {
+    <div actions>
+      @if (e === 'offline' || e === 'server') {
+        <button type="button" class="btn btn--primary" (click)="retry()"><app-icon name="refresh" />{{ m.retry }}</button>
+      }
+      @if (e === 'invalid' || e === 'tooLarge') {
+        <button type="button" class="btn btn--primary" (click)="errorClosed()">{{ m.fix }}</button>
+      } @else {
+        <a class="btn" [href]="'tel:' + site.phone"><app-icon name="phone" />{{ m.call }}</a>
+        <a class="btn btn--whatsapp" [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener"><app-icon name="whatsapp" />WhatsApp</a>
+      }
+    </div>
+  }
+</app-modal>

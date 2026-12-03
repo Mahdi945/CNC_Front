@@ -321,6 +321,17 @@ export const fr = {
     back: 'Retour',
     submit: 'Envoyer la demande',
     sending: 'Envoi en cours…',
+    modal: {
+      sendingTitle: 'Envoi de votre demande…',
+      sendingText: 'Merci de patienter, ne fermez pas la page.',
+      photos: 'Envoi des photos : {p} %',
+      errorTitle: 'La demande n’a pas été envoyée',
+      invalidTitle: 'Vérifiez vos informations',
+      retry: 'Réessayer',
+      call: 'Appeler',
+      fix: 'Corriger',
+      close: 'Fermer',
+    },
     privacy: 'Vos informations servent uniquement à traiter votre demande.',
     errors: {
       machine: 'Choisissez un type de machine.',

@@ -572,6 +572,15 @@ textarea.input {
   color: var(--danger);
 }
 
+/* Buttons a page puts in a window (app-modal, slot [actions]) */
+app-modal [actions] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
 /* ---------- Page header (inner pages) ---------- */
 .page-hero {
   position: relative;

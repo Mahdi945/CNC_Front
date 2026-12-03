@@ -321,6 +321,17 @@ export const ar: Dict = {
     back: 'رجوع',
     submit: 'إرسال الطلب',
     sending: 'جارٍ الإرسال…',
+    modal: {
+      sendingTitle: 'جارٍ إرسال طلبكم…',
+      sendingText: 'يرجى الانتظار وعدم إغلاق الصفحة.',
+      photos: 'إرسال الصور: {p}٪',
+      errorTitle: 'لم يتم إرسال الطلب',
+      invalidTitle: 'تحققوا من معلوماتكم',
+      retry: 'إعادة المحاولة',
+      call: 'اتصال',
+      fix: 'تصحيح',
+      close: 'إغلاق',
+    },
     privacy: 'تُستعمل معلوماتكم فقط لمعالجة طلبكم.',
     errors: {
       machine: 'اختاروا نوع الآلة.',

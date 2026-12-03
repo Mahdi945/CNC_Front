@@ -162,8 +162,19 @@
           [value]="notes()" (input)="editNotes(v($event))" (blur)="saveNotes()"></textarea>
       </section>
 
-      <button class="btn btn--ghost danger" type="button" (click)="remove()"><app-icon name="trash" />Supprimer la demande</button>
-      @if (actionError()) { <p class="saved warn" role="alert">{{ actionError() }}</p> }
+      <button class="btn btn--ghost danger" type="button" (click)="askRemove()"><app-icon name="trash" />Supprimer la demande</button>
+
+      <app-modal [open]="confirmDelete()" [tone]="deleting() ? 'loading' : 'danger'"
+        [title]="deleting() ? 'Suppression…' : 'Supprimer cette demande ?'" (closed)="confirmDelete.set(false)">
+        <p>La demande <strong class="mono">{{ r.trackingCode }}</strong> de <strong>{{ r.company }}</strong> et ses photos seront supprimées définitivement.</p>
+        @if (actionError()) { <p class="modal-error" role="alert">{{ actionError() }}</p> }
+        @if (!deleting()) {
+          <div actions>
+            <button type="button" class="btn" (click)="confirmDelete.set(false)">Annuler</button>
+            <button type="button" class="btn btn--danger" (click)="remove()"><app-icon name="trash" />Supprimer définitivement</button>
+          </div>
+        }
+      </app-modal>
     </div>
   </div>
 
