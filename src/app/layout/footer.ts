@@ -16,6 +16,7 @@ import { Logo } from '../shared/logo';
         <div class="about">
           <a [routerLink]="i18n.link()"><app-logo /></a>
           <p class="muted">{{ t().footer.tagline }}</p>
+          <p class="zone"><app-icon name="map-pin" /><span>{{ t().footer.zone }}</span></p>
           <div class="social">
             <a class="icon-btn" [href]="site.social.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><app-icon name="linkedin" /></a>
             <a class="icon-btn" [href]="site.social.facebook" target="_blank" rel="noopener" aria-label="Facebook"><app-icon name="facebook" /></a>
@@ -56,6 +57,8 @@ import { Logo } from '../shared/logo';
     </footer>
   `,
   styles: `
+    .zone { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.55; --icon-size: 16px; }
+    .zone app-icon { flex: none; margin-top: 2px; color: var(--accent); }
     .footer { position: relative; overflow: hidden; border-top: 1px solid var(--border); background: var(--bg-2); padding-top: 72px; }
     .glow { position: absolute; inset: -40% auto auto 50%; width: 900px; height: 500px; transform: translateX(-50%);
       background: radial-gradient(ellipse, var(--glow), transparent 60%); opacity: .5; pointer-events: none; }

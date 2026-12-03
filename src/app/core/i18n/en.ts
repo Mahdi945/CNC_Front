@@ -29,11 +29,11 @@ export const en: Dict = {
   },
 
   hero: {
-    eyebrow: 'Industrial repair & maintenance · Tunisia',
-    title1: 'Is your machine down?',
+    eyebrow: 'CNC machine repair & maintenance · Tunisia',
+    title1: 'Is your CNC machine down?',
     title2: 'We get it back into production.',
     lead:
-      'Diagnosis, repair, maintenance and programming of CNC and industrial machines. Mongi Bey comes to your site and handles the electrical side as well as the software side.',
+      'Diagnosis, repair, maintenance and programming of CNC and industrial machines. Mongi Bey comes to your site anywhere in Tunisia and handles the electrical side as well as the software side.',
     primary: 'Report a breakdown',
     secondary: 'Call now',
     badges: ['15+ years of experience', 'Electrical, electronics & software', 'On-site service'],
@@ -213,6 +213,7 @@ export const en: Dict = {
     title: 'You are probably wondering',
     items: [
       { q: 'Which machines do you work on?', a: 'CNC lathes and mills, machining centres, routers, laser and plasma machines, presses, injection moulding machines, production lines and, more generally, any industrial machine with an electrical cabinet.' },
+      { q: 'Do you work everywhere in Tunisia?', a: 'Yes. Based in Bir El Bey (Ben Arous), Mongi Bey travels to your site anywhere in Tunisia: Tunis, Ariana, Ben Arous, Manouba, Nabeul, Zaghouan, Bizerte, Béja, Sousse, Monastir, Mahdia, Sfax, Kairouan, Gabès and more.' },
       { q: 'Do you fix electrical and software faults?', a: 'Yes. We work on the hardware side (electrical cabinets, wiring, components) as well as the software side (parameters, references, programs, file transfer).' },
       { q: 'How do I report a breakdown?', a: 'Fill in the online form (2 minutes, photos welcome), call +216 98 209 018 or send a WhatsApp message to +216 99 209 018. You receive a tracking number by e-mail.' },
       { q: 'My production is stopped, what should I do?', a: 'Choose “Production stopped” in the form or call directly: stopped machines are handled first.' },
@@ -352,6 +353,7 @@ export const en: Dict = {
 
   footer: {
     tagline: 'Repair, maintenance and programming of CNC and industrial machines in Tunisia.',
+    zone: 'On-site service across Tunisia: Tunis, Ariana, Ben Arous, Manouba, Nabeul, Zaghouan, Bizerte, Béja, Sousse, Monastir, Mahdia, Sfax, Kairouan, Gabès…',
     navTitle: 'Navigation',
     servicesTitle: 'Services',
     contactTitle: 'Contact',
@@ -365,23 +367,23 @@ export const en: Dict = {
 
   seo: {
     home: {
-      title: 'CNC Service — CNC & industrial machine repair and maintenance in Tunisia',
-      description: 'Mongi Bey, 15+ years of experience: troubleshooting, maintenance, installation, programming and refurbishment of CNC and industrial machines in Ben Arous and across Tunisia.',
+      title: 'CNC machine repair & maintenance in Tunisia | CNC Service',
+      description: 'Troubleshooting, repair and maintenance of CNC and industrial machines across Tunisia: lathes, milling machines, machining centres. Mongi Bey, 15+ years of experience, on-site service.',
     },
     services: {
-      title: 'Services: CNC repair, maintenance, programming | CNC Service',
+      title: 'CNC troubleshooting, maintenance and programming in Tunisia | CNC Service',
       description: 'Electrical and software troubleshooting, preventive maintenance, installation, relocation, machining programming, parameter setup, refurbishment and training.',
     },
     about: {
-      title: 'About Mongi Bey and CNC Service',
+      title: 'Mongi Bey, CNC and industrial machine repair expert | CNC Service',
       description: '15+ years of CNC maintenance experience. One point of contact from diagnosis to restart, based in Bir El Bey (Ben Arous, Tunisia).',
     },
     contact: {
-      title: 'Contact: phone, WhatsApp and address | CNC Service',
+      title: 'Contact — CNC and industrial machine repair in Tunisia | CNC Service',
       description: 'Contact Mongi Bey for the repair or maintenance of your CNC and industrial machines: phone, WhatsApp, e-mail, Bir El Bey (Ben Arous), Tunisia.',
     },
     request: {
-      title: 'Report a machine breakdown | CNC Service',
+      title: 'Report a CNC or industrial machine breakdown | CNC Service',
       description: 'Describe the fault of your CNC or industrial machine in 2 minutes, add photos and get a tracking number.',
     },
     track: {

@@ -27,6 +27,9 @@ export const SITE = {
   experienceYears: 15,
 } as const;
 
+/** Main cities where Mongi Bey works on site (all of Tunisia); used in Google's structured data */
+export const SERVICE_AREA = ['Tunis', 'Ariana', 'Ben Arous', 'Manouba', 'Nabeul', 'Zaghouan', 'Bizerte', 'Béja', 'Sousse', 'Monastir', 'Mahdia', 'Sfax', 'Kairouan', 'Gabès'] as const;
+
 export const LANGS = ['fr', 'ar', 'en'] as const;
 export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = 'fr';

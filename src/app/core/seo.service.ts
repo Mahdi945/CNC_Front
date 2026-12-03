@@ -1,7 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { I18n } from './i18n/i18n.service';
-import { LANGS, PageKey, SITE } from './site';
+import { LANGS, PageKey, SERVICE_AREA, SITE } from './site';
 
 /**
  * Sets title, description, canonical URL, hreflang alternates, Open Graph tags
@@ -81,7 +81,10 @@ export class Seo {
         addressRegion: SITE.address.region,
         addressCountry: SITE.address.country,
       },
-      areaServed: { '@type': 'Country', name: 'Tunisia' },
+      areaServed: [
+        { '@type': 'Country', name: 'Tunisia' },
+        ...SERVICE_AREA.map((name) => ({ '@type': 'City', name })),
+      ],
       knowsLanguage: ['fr', 'ar', 'en'],
       sameAs: [SITE.social.linkedin, SITE.social.facebook],
       hasOfferCatalog: {
