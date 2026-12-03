@@ -29,8 +29,8 @@ import { AdminService } from './admin.service';
         <div class="tools">
           <!-- Opens the public site in a new tab: a button, apart from the admin pages -->
           <a class="btn btn--sm site" href="/fr" target="_blank" rel="noopener" title="Voir le site (nouvel onglet)"><app-icon name="external" /><span>Voir le site</span></a>
-          <!-- Light / dark: the button shows the mode it switches to (night blue with a moon, or a warm sun) -->
-          <button class="theme" type="button" (click)="theme.toggle()" [attr.data-mode]="theme.theme()"
+          <!-- Light / dark: the icon shows the mode it switches to -->
+          <button class="theme" type="button" (click)="theme.toggle()"
             [attr.aria-label]="theme.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
             [title]="theme.theme() === 'dark' ? 'Mode clair' : 'Mode sombre'">
             <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
@@ -81,14 +81,11 @@ import { AdminService } from './admin.service';
       font-size: .72rem; line-height: 20px; text-align: center; }
     .tools { display: flex; align-items: center; gap: 10px; }
     .tools .site { height: 40px; }
-    /* Light / dark button: night blue with a moon in light mode, warm sun in dark mode */
-    .theme { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid transparent; cursor: pointer;
-      --icon-size: 19px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s; }
-    .theme[data-mode='light'] { background: #13213a; color: #ffd27a; box-shadow: 0 6px 16px -8px rgb(19 33 58 / .7); }
-    .theme[data-mode='light']:hover { background: #1c2f50; }
-    .theme[data-mode='dark'] { background: rgb(255 196 0 / .14); color: #ffc53d; border-color: rgb(255 196 0 / .3); }
-    .theme[data-mode='dark']:hover { background: rgb(255 196 0 / .22); }
-    .theme:hover { transform: translateY(-1px); }
+    /* Light / dark button: same background and border as "Voir le site", in both modes */
+    .theme { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; cursor: pointer; --icon-size: 19px;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+      transition: transform .25s var(--ease), border-color .2s; }
+    .theme:hover { transform: translateY(-2px); border-color: var(--accent); }
     .theme:focus-visible, .avatar-btn:focus-visible, .menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .sep { width: 1px; height: 26px; background: var(--border-strong); }
     /* Account */
@@ -98,18 +95,21 @@ import { AdminService } from './admin.service';
     .avatar-btn:hover, .avatar-btn[aria-expanded='true'] { border-color: var(--accent); color: var(--text); }
     .avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), #ffb347); color: #1a1205; font-weight: 800; font-size: .95rem; }
-    .avatar--lg { width: 42px; height: 42px; font-size: 1.15rem; flex: none; }
+    .avatar--lg { width: 38px; height: 38px; font-size: 1.05rem; flex: none; }
     .chev { transition: transform .2s var(--ease); }
     .chev.up { transform: rotate(180deg); }
-    .menu { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 60; width: 280px; padding: 8px;
+    /* As wide as the address needs (the whole address is shown), within the screen */
+    .menu { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 60; width: max-content; min-width: 250px;
+      max-width: min(360px, calc(100vw - 32px)); padding: 8px;
       border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
       animation: drop .16s var(--ease); }
     @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
     @media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
     .menu-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 14px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
     .who { display: grid; min-width: 0; }
-    .who small { color: var(--muted); font-size: .78rem; }
-    .who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+    .who small { color: var(--muted); font-size: .74rem; }
+    /* The whole address, smaller; a very long one wraps instead of being cut */
+    .who strong { font-size: .82rem; font-weight: 650; overflow-wrap: anywhere; }
     .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px;
       background: none; color: var(--text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; --icon-size: 18px; }
     .menu-item:hover { background: var(--surface-2); }
