@@ -65,7 +65,7 @@ const policy = (scriptHashes) =>
     "img-src 'self' data: blob:",
     "font-src 'self'",
     // Photon (OpenStreetMap data) suggests and checks the address typed in the request form
-    `connect-src 'self' ${apiUrl} https://photon.komoot.io`,
+    `connect-src 'self' ${apiUrl}`,
     // The Google map, loaded only when the visitor asks for it
     'frame-src https://www.google.com',
     "object-src 'none'",

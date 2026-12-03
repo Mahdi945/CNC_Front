@@ -36,31 +36,4 @@ export class Api {
   track(code: string, contact: string): Observable<PublicRequest> {
     return this.http.post<PublicRequest>(`${this.base}/api/requests/track`, { code, contact });
   }
-
-  /**
-   * Address suggestions in Tunisia from Photon (komoot's free search on OpenStreetMap data, made for
-   * search-as-you-type; the form waits until typing pauses). Results near `near` come first. Names come in French: Photon has no Arabic.
-   */
-  suggestAddresses(query: string, lang: 'fr' | 'en', near: { lat: number; lng: number }): Observable<PhotonResponse> {
-    return this.http.get<PhotonResponse>('https://photon.komoot.io/api/', {
-      params: { q: query, lang, limit: '20', bbox: '7.4,30.2,11.7,37.6', lat: String(near.lat), lon: String(near.lng) },
-    });
-  }
-}
-
-export interface PhotonResponse {
-  features: {
-    geometry: { coordinates: [number, number] };
-    properties: {
-      name?: string;
-      housenumber?: string;
-      street?: string;
-      district?: string;
-      city?: string;
-      county?: string;
-      state?: string;
-      countrycode?: string;
-      osm_key?: string;
-    };
-  }[];
 }

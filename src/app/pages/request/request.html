@@ -177,10 +177,9 @@
                   </div>
                 </div>
 
-                <!-- Place of the job: governorate from the list, address checked on OpenStreetMap or confirmed -->
+                <!-- Place of the job: governorate from the list, town, street and number -->
                 <app-address-field
-                  [(city)]="f.city" [(address)]="f.address"
-                  [(checked)]="checkedAddress" [(confirmed)]="addressConfirmed" [errors]="placeErrors()" />
+                  [(city)]="f.city" [(town)]="place.town" [(street)]="place.street" [(number)]="place.number" [errors]="placeErrors()" />
 
                 <fieldset>
                   <legend class="label">{{ t().request.preferredLabel }}</legend>

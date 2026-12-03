@@ -118,7 +118,7 @@ export class RequestDetail {
       [target, kind, note] = [
         { query: addressQuery(r.address, r.city) },
         'check',
-        'Adresse non vérifiée (introuvable sur la carte, confirmée par le client) — la carte montre une position approximative, à confirmer au téléphone.',
+        'Adresse tapée par le client — la carte montre une position approximative, à confirmer au téléphone.',
       ];
     }
     return {

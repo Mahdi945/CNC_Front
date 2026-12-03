@@ -9,13 +9,13 @@ import type { Dict } from '../../core/i18n/fr';
 import { Icon } from '../../shared/icon';
 import { shrinkPhoto } from '../../shared/shrink-photo';
 import { GOVERNORATES } from '../../core/governorates';
-import { AddressField, CheckedAddress } from './address-field';
+import { AddressField, joinAddress } from './address-field';
 
 type RequestType = keyof Dict['request']['types'];
 type Urgency = keyof Dict['request']['urgency'];
 type Preferred = keyof Dict['request']['preferred'];
 type ErrorKey = keyof Dict['request']['errors'];
-type Field = 'machine' | 'company' | 'phone' | 'email' | 'city' | 'address' | 'place';
+type Field = 'machine' | 'company' | 'phone' | 'email' | 'city' | 'town' | 'street';
 
 interface PhotoItem {
   file: File;
@@ -31,7 +31,7 @@ const MAX_TOTAL = 4 * 1024 * 1024;
 /** Backend field name -> form field */
 const SERVER_FIELDS: Record<string, Field> = {
   machineCategory: 'machine', company: 'company', phone: 'phone', email: 'email',
-  city: 'city', address: 'address', lat: 'place', lng: 'place', addressLabel: 'place', addressConfirmed: 'place',
+  city: 'city', address: 'street',
 };
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -75,7 +75,6 @@ export class RequestPage implements OnDestroy {
     phone: signal(''),
     email: signal(''),
     city: signal(''),
-    address: signal(''),
     preferredContact: signal<Preferred>('phone'),
     website: signal(''), // honeypot
   };
@@ -93,9 +92,8 @@ export class RequestPage implements OnDestroy {
   protected readonly result = signal<string | null>(null);
   protected readonly copied = signal(false);
 
-  // ---------- Place of the job (required: an address picked from the suggestions, or confirmed by the customer) ----------
-  protected readonly checkedAddress = signal<CheckedAddress | null>(null);
-  protected readonly addressConfirmed = signal(false);
+  // ---------- Place of the job: governorate (in f.city), town, street, number; sent as one address ----------
+  protected readonly place = { town: signal(''), street: signal(''), number: signal('') };
 
   protected readonly errors = computed(() => {
     const e: Partial<Record<Field, ErrorKey>> = {};
@@ -105,22 +103,22 @@ export class RequestPage implements OnDestroy {
       phone: this.f.phone().trim(),
       email: this.f.email().trim(),
       city: this.f.city().trim(),
-      address: this.f.address().trim(),
-      place: this.placeKey(),
+      town: this.place.town().trim(),
+      street: this.place.street().trim(),
     };
     if (!value.machine) e.machine = 'machine';
     if (value.company.length < 2) e.company = 'company';
     if (!PHONE_RX.test(value.phone)) e.phone = 'phone';
     if (!EMAIL_RX.test(value.email)) e.email = 'email';
     if (!GOVERNORATE_NAMES.includes(value.city)) e.city = 'city';
-    if (value.address.length < 5) e.address = 'address';
-    if (!this.checkedAddress() && !this.addressConfirmed()) e.place = 'place';
+    if (value.town.length < 2) e.town = 'town';
+    if (value.street.length < 2) e.street = 'street';
     const rejected = this.rejected();
-    for (const k of Object.keys(rejected) as Field[]) if (rejected[k] === value[k]) e[k] ??= k === 'place' ? 'placeInvalid' : k;
+    for (const k of Object.keys(rejected) as Field[]) if (rejected[k] === value[k]) e[k] ??= k;
     return e;
   });
 
-  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email', 'city', 'address', 'place']];
+  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email', 'city', 'town', 'street']];
 
   /** Translated errors for the place section */
   protected readonly placeErrors = computed(() => {
@@ -129,7 +127,7 @@ export class RequestPage implements OnDestroy {
       const k = this.showError(f);
       return k ? e[k] : undefined;
     };
-    return { city: text('city'), address: text('address'), place: text('place') };
+    return { city: text('city'), town: text('town'), street: text('street') };
   });
 
   constructor() {
@@ -141,12 +139,6 @@ export class RequestPage implements OnDestroy {
       const t = this.type();
       if (t && this.types.includes(t as RequestType)) this.f.type.set(t as RequestType);
     });
-  }
-
-  /** The checked address as text, so one the server refused stays marked until it changes */
-  private placeKey(): string {
-    const c = this.checkedAddress();
-    return c ? `${c.lat},${c.lng}` : this.addressConfirmed() ? 'confirmed' : '';
   }
 
   protected stepValid(i: number): boolean {
@@ -247,14 +239,7 @@ export class RequestPage implements OnDestroy {
     const form = new FormData();
     for (const [key, sig] of Object.entries(this.f)) form.append(key, String(sig()).trim());
     form.append('language', this.i18n.lang());
-    const checked = this.checkedAddress();
-    if (checked) {
-      form.append('lat', String(checked.lat));
-      form.append('lng', String(checked.lng));
-      form.append('addressLabel', checked.label);
-    } else {
-      form.append('addressConfirmed', 'true');
-    }
+    form.append('address', joinAddress(this.place.number(), this.place.street(), this.place.town()));
     for (const p of this.photos()) form.append('photos', p.file, p.file.name);
 
     this.sending.set(true);
@@ -281,8 +266,8 @@ export class RequestPage implements OnDestroy {
             phone: this.f.phone().trim(),
             email: this.f.email().trim(),
             city: this.f.city().trim(),
-            address: this.f.address().trim(),
-            place: this.placeKey(),
+            town: this.place.town().trim(),
+            street: this.place.street().trim(),
           };
           this.rejected.set(Object.fromEntries(known.map((k) => [k, values[k]])));
           this.touched.set(true);

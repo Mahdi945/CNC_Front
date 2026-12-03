@@ -38,166 +38,91 @@
   font-size: 0.9rem;
 }
 
+/* Governorate | town, then street | number */
 .af-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
 
-.af-select {
-  cursor: pointer;
+.af-row--street {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
 }
 
-/* Address with its suggestion list */
-.af-combo {
+/* Governorate list: pin at the start, chevron at the end, in the page direction */
+.af-box {
   position: relative;
 }
 
-/* Room for the tick on the side of the page direction (the text itself follows what is typed: dir="auto") */
-.af-combo .input {
+.af-select {
   width: 100%;
-  padding-right: 40px;
+  padding-inline: 46px 44px;
+  appearance: none;
+  cursor: pointer;
+  font-weight: 600;
+  text-overflow: ellipsis;
 }
 
-:host-context([dir='rtl']) .af-combo .input {
-  padding-right: 16px;
-  padding-left: 40px;
+/* Nothing chosen yet: shown like a placeholder */
+.af-select.empty {
+  color: var(--muted);
+  font-weight: 400;
 }
 
-.af-combo .input.ok {
-  border-color: var(--success);
+.af-select option {
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 400;
 }
 
-.af-spinner,
-.af-tick {
+.af-select option:disabled {
+  color: var(--muted);
+}
+
+.af-lead,
+.af-chevron {
   position: absolute;
   top: 50%;
-  inset-inline-end: 12px;
   translate: 0 -50%;
-  color: var(--muted);
-  --icon-size: 20px;
   pointer-events: none;
+  --icon-size: 19px;
 }
 
-.af-tick {
-  color: var(--success);
+.af-lead {
+  inset-inline-start: 16px;
+  color: var(--accent);
 }
 
-.af-list {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 6px);
-  inset-inline: 0;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  max-height: 320px;
-  overflow-y: auto;
-}
-
-.af-list li[role='option'] {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  --icon-size: 16px;
-}
-
-.af-list li[role='option'] app-icon {
-  margin-top: 2px;
+.af-chevron {
+  inset-inline-end: 16px;
   color: var(--muted);
+  transition: rotate 0.2s var(--ease), color 0.2s;
 }
 
-.af-list li[role='option']:hover,
-.af-list li.active {
-  background: var(--surface-3);
+.af-box:focus-within .af-chevron {
+  rotate: 180deg;
+  color: var(--accent);
 }
 
-.af-list strong {
-  display: block;
-  font-weight: 600;
-}
-
-.af-list small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.af-credit {
-  padding: 4px 10px 0;
-  color: var(--muted);
-  font-size: 0.72rem;
-  text-align: end;
-}
-
-/* Status of the address */
-.af-msg {
+/* The whole address, as it will be sent */
+.af-preview {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   margin: 0;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  background: color-mix(in srgb, var(--warning) 16%, transparent);
-  --icon-size: 18px;
-}
-
-.af-msg app-icon {
-  flex: none;
-  margin-top: 1px;
-}
-
-.af-msg[data-tone='ok'] {
-  background: color-mix(in srgb, var(--success) 15%, transparent);
-}
-
-.af-msg[data-tone='ok'] app-icon {
-  color: var(--success);
-}
-
-.af-msg[data-tone='warn'] app-icon {
-  color: var(--warning);
-}
-
-.af-msg[data-tone='error'] {
-  background: color-mix(in srgb, var(--danger) 14%, transparent);
-  color: var(--danger);
-}
-
-.af-confirm {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
+  background: var(--surface);
   border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  --icon-size: 17px;
 }
 
-.af-confirm.invalid {
-  border-color: var(--danger);
-}
-
-.af-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.af-check input {
-  width: 18px;
-  height: 18px;
-  margin: 2px 0 0;
-  accent-color: var(--accent);
+.af-preview app-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
 }
 
 @media (max-width: 700px) {
@@ -207,5 +132,11 @@
 
   .af-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Street and number stay side by side on phones: the number is short */
+  .af-row--street {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 12px;
   }
 }
