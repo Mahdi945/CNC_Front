@@ -240,7 +240,8 @@ export const en: Dict = {
     showMap: 'Show the map',
     mapNote: 'The Google Map only loads if you click.',
     openMaps: 'Open in Google Maps',
-    follow: 'Follow us',
+    linkedinValue: 'View the profile',
+    facebookValue: 'Follow the page',
   },
 
   request: {

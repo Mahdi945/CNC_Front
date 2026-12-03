@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../core/i18n/i18n.service';
 import { SITE } from '../core/site';
@@ -23,8 +23,10 @@ import { Reveal } from './reveal';
         </div>
         <div class="actions">
           <a [routerLink]="i18n.link('demande')" class="btn btn--primary btn--lg"><app-icon name="wrench" />{{ t().cta.primary }}</a>
-          <a [href]="'tel:' + site.phone" class="btn btn--lg"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
-          <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener" class="btn btn--whatsapp btn--lg"><app-icon name="whatsapp" />{{ t().cta.whatsapp }}</a>
+          @if (contactButtons()) {
+            <a [href]="'tel:' + site.phone" class="btn btn--lg"><app-icon name="phone" /><span class="ltr">{{ site.phoneDisplay }}</span></a>
+            <a [href]="'https://wa.me/' + site.whatsapp" target="_blank" rel="noopener" class="btn btn--whatsapp btn--lg"><app-icon name="whatsapp" />{{ t().cta.whatsapp }}</a>
+          }
         </div>
       </div>
     </section>
@@ -48,6 +50,8 @@ import { Reveal } from './reveal';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CtaBanner {
+  /** Phone and WhatsApp buttons (left out where the page already shows them) */
+  readonly contactButtons = input(true);
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
   protected readonly site = SITE;

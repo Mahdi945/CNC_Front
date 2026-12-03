@@ -240,7 +240,8 @@ export const fr = {
     showMap: 'Afficher la carte',
     mapNote: 'La carte Google Maps ne se charge que si vous cliquez.',
     openMaps: 'Ouvrir dans Google Maps',
-    follow: 'Suivez-nous',
+    linkedinValue: 'Voir le profil',
+    facebookValue: 'Suivre la page',
   },
 
   request: {

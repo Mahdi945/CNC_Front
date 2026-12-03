@@ -240,7 +240,8 @@ export const ar: Dict = {
     showMap: 'عرض الخريطة',
     mapNote: 'لا يتم تحميل خريطة Google إلا إذا نقرتم.',
     openMaps: 'فتح في خرائط Google',
-    follow: 'تابعونا',
+    linkedinValue: 'عرض الملف المهني',
+    facebookValue: 'تابعوا الصفحة',
   },
 
   request: {

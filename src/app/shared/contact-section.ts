@@ -31,15 +31,18 @@ import { Spotlight } from './spotlight';
               <span class="icon-tile"><app-icon name="mail" /></span>
               <span><small>{{ t().contact.email }}</small><strong>{{ site.email }}</strong></span>
             </a>
+            <a class="card card--hover item" appSpotlight [href]="site.social.linkedin" target="_blank" rel="noopener">
+              <span class="icon-tile li"><app-icon name="linkedin" /></span>
+              <span><small>LinkedIn</small><strong>{{ t().contact.linkedinValue }}</strong></span>
+            </a>
+            <a class="card card--hover item" appSpotlight [href]="site.social.facebook" target="_blank" rel="noopener">
+              <span class="icon-tile fb"><app-icon name="facebook" /></span>
+              <span><small>Facebook</small><strong>{{ t().contact.facebookValue }}</strong></span>
+            </a>
             <a class="card card--hover item wide" appSpotlight [href]="site.mapsUrl" target="_blank" rel="noopener">
               <span class="icon-tile"><app-icon name="map-pin" /></span>
               <span><small>{{ t().contact.address }}</small><strong>{{ t().contact.addressValue }}</strong></span>
             </a>
-          </div>
-          <div class="follow">
-            <span class="muted">{{ t().contact.follow }}</span>
-            <a class="icon-btn" [href]="site.social.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><app-icon name="linkedin" /></a>
-            <a class="icon-btn" [href]="site.social.facebook" target="_blank" rel="noopener" aria-label="Facebook"><app-icon name="facebook" /></a>
           </div>
         </div>
 
@@ -49,7 +52,6 @@ import { Spotlight } from './spotlight';
           } @else {
             <div class="map-placeholder bg-grid">
               <div class="pin"><app-icon name="map-pin" /></div>
-              <p class="place">Bir El Bey · Hammam Lif · Ben Arous</p>
               <button type="button" class="btn btn--primary" (click)="showMap.set(true)"><app-icon name="map-pin" />{{ t().contact.showMap }}</button>
               <a class="link-arrow" [href]="site.mapsUrl" target="_blank" rel="noopener">{{ t().contact.openMaps }} <app-icon name="external" /></a>
               <small class="muted">{{ t().contact.mapNote }}</small>
@@ -70,14 +72,16 @@ import { Spotlight } from './spotlight';
     .item.wide { grid-column: 1 / -1; }
     .icon-tile { width: 46px; height: 46px; --icon-size: 22px; flex: none; }
     .icon-tile.wa { background: rgb(37 211 102 / .14); color: #25d366; }
-    .follow { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+    .icon-tile.li { background: rgb(10 102 194 / .14); color: #0a66c2; }
+    :host-context([data-theme='dark']) .icon-tile.li { color: #4c9be8; }
+    .icon-tile.fb { background: rgb(24 119 242 / .14); color: #1877f2; }
+    :host-context([data-theme='dark']) .icon-tile.fb { color: #5aa0f7; }
     .map { min-height: 420px; overflow: hidden; border-radius: var(--radius-lg); }
     iframe { width: 100%; height: 100%; min-height: 420px; border: 0; filter: var(--map-filter, none); }
     :host-context([data-theme='dark']) iframe { filter: invert(.9) hue-rotate(180deg) saturate(.6); }
     .map-placeholder { height: 100%; min-height: 420px; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 32px; text-align: center; }
     .pin { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
       --icon-size: 34px; animation: bob 2.4s ease-in-out infinite; box-shadow: 0 0 0 12px var(--accent-soft); }
-    .place { font-family: var(--font-display); font-weight: 650; font-size: 1.15rem; }
     @keyframes bob { 50% { transform: translateY(-6px); } }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
   `,

@@ -6,7 +6,7 @@ import { Icon } from '../shared/icon';
 
 /**
  * WhatsApp button (and call button on phones). Appears once the visitor scrolls past the hero,
- * so it never covers the hero buttons, and stays hidden on the request page, which has its own.
+ * so it never covers the hero buttons, and stays hidden on the request and contact pages, which show every option.
  */
 @Component({
   selector: 'app-floating-actions',
@@ -50,7 +50,7 @@ export class FloatingActions {
 
   constructor() {
     const router = inject(Router);
-    const check = () => this.onRequestPage.set(/^\/\w\w\/demande/.test(router.url));
+    const check = () => this.onRequestPage.set(/^\/\w\w\/(demande|contact)/.test(router.url));
     check();
     const sub = router.events.subscribe((e) => e instanceof NavigationEnd && check());
     const destroyRef = inject(DestroyRef);
