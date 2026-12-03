@@ -17,7 +17,7 @@ Start the backend first (see CNC_Back/README.md). The admin area is at `/admin`.
 ## Build
 
 ```bash
-npm run build        # dist/cnc-service/browser + sitemap.xml + robots.txt
+npm run build        # dist/cnc-service/browser + sitemap.xml, robots.txt, 404.html and a Content-Security-Policy per page (scripts/postbuild.mjs)
 npm run preview      # serve the build on http://localhost:4000
 ```
 

@@ -87,25 +87,33 @@ export class MachineViewer implements OnDestroy {
         coarse || innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 ? 'low' : 'high';
 
       let started = false;
-      // Not "scroll": building the scene while the visitor scrolls would make the page stutter
-      const events = ['pointermove', 'pointerdown', 'keydown'] as const;
+      // Not "scroll", and not any mouse move on the page: building the scene while the visitor starts reading
+      // or scrolling would make the page stutter. Pointing at the 3D area, a click or a key press shows intent.
+      const events = ['pointerdown', 'keydown'] as const;
       let timer: ReturnType<typeof setTimeout> | undefined;
       const start = () => {
         if (started || this.destroyed) return;
         started = true;
         events.forEach((e) => removeEventListener(e, start));
+        canvas.removeEventListener('pointerenter', start);
         clearTimeout(timer);
         if (!this.webglAvailable()) return; // the poster stays
         this.loading.set(true);
-        import('./machine-scene').then(({ createMachineScene }) => {
-          if (this.destroyed) return;
-          this.handle = createMachineScene(canvas, {
-            theme: this.theme.theme(),
-            reducedMotion,
-            quality,
-            onReady: () => this.ready.set(true),
+        import('./machine-scene')
+          .then(({ createMachineScene }) => {
+            if (this.destroyed) return;
+            this.handle = createMachineScene(canvas, {
+              theme: this.theme.theme(),
+              reducedMotion,
+              quality,
+              onReady: () => this.ready.set(true),
+            });
+          })
+          .catch(() => {
+            // Download failed (bad connection): keep the poster, and let the phone button try again
+            this.loading.set(false);
+            started = false;
           });
-        });
       };
       this.startNow = start;
       if (coarse && innerWidth < 900) {
@@ -115,12 +123,14 @@ export class MachineViewer implements OnDestroy {
       }
       // Computers: the page must be usable first; start at the first interaction, or once idle after the load
       events.forEach((e) => addEventListener(e, start, { once: true, passive: true }));
+      canvas.addEventListener('pointerenter', start, { once: true, passive: true });
       const afterLoad = () => {
         timer = setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2000 }) : start()), 6000);
       };
       document.readyState === 'complete' ? afterLoad() : addEventListener('load', afterLoad, { once: true });
       this.cleanup = () => {
         events.forEach((e) => removeEventListener(e, start));
+        canvas.removeEventListener('pointerenter', start);
         clearTimeout(timer);
       };
     });

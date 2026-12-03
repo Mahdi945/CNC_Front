@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n.service';
 import { Api, PublicRequest, RequestStatus } from '../../core/api.service';
 import { Icon, IconName } from '../../shared/icon';
@@ -137,9 +137,14 @@ const ICONS: Record<RequestStatus, IconName> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrackPage {
-  /** From links: /suivi?code=CNC-XXXXXX&contact=... */
+  /** From links: /suivi?code=CNC-XXXXXX (the e-mail link). Older links may also carry &contact=... */
   readonly code = input<string>();
   readonly contact = input<string>();
+  /**
+   * From the success screen of the request form: the contact is passed in the navigation state,
+   * not in the URL, so the customer's e-mail never lands in the address bar, history or logs.
+   */
+  private readonly stateContact = (inject(Router).currentNavigation()?.extras.state?.['contact'] as string | undefined) ?? '';
 
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
@@ -164,7 +169,7 @@ export class TrackPage {
     // Search automatically when opened from the confirmation e-mail / success screen link
     effect(() => {
       const code = this.code();
-      const contact = this.contact();
+      const contact = this.contact() || this.stateContact;
       untracked(() => {
         if (code) this.codeValue.set(code.toUpperCase());
         if (contact) this.contactValue.set(contact);

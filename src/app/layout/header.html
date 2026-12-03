@@ -43,7 +43,7 @@
                   [attr.lang]="l"
                   (click)="setLang(l)"
                 >
-                  {{ i18n.dict(l).meta.name }}
+                  {{ langNames[l] }}
                   @if (l === i18n.lang()) {
                     <app-icon name="check" />
                   }

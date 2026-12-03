@@ -5,12 +5,15 @@
   </div>
   <div class="head-actions">
     <button class="btn btn--sm" type="button" (click)="load()"><app-icon name="refresh" [class.spin]="loading()" />Actualiser</button>
-    <button class="btn btn--sm" type="button" (click)="exportCsv()"><app-icon name="download" />Exporter (Excel)</button>
+    <button class="btn btn--sm" type="button" (click)="exportCsv()" [disabled]="exporting()"><app-icon [name]="exporting() ? 'loader' : 'download'" [class.spin]="exporting()" />Exporter (Excel)</button>
   </div>
 </div>
 
 @if (error()) {
-  <div class="alert" role="alert"><app-icon name="alert" /><span>Impossible de joindre le serveur. Vérifiez que le backend est démarré.</span></div>
+  <div class="alert" role="alert"><app-icon name="alert" /><span>Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.</span></div>
+}
+@if (exportError()) {
+  <div class="alert" role="alert"><app-icon name="alert" /><span>L’export Excel a échoué. Réessayez.</span></div>
 }
 
 <!-- ============ KPI tiles ============ -->

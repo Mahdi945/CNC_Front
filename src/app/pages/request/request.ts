@@ -7,11 +7,13 @@ import { SITE } from '../../core/site';
 import { MACHINES, MachineKey } from '../../core/content';
 import type { Dict } from '../../core/i18n/fr';
 import { Icon } from '../../shared/icon';
+import { shrinkPhoto } from '../../shared/shrink-photo';
 
 type RequestType = keyof Dict['request']['types'];
 type Urgency = keyof Dict['request']['urgency'];
 type Preferred = keyof Dict['request']['preferred'];
 type ErrorKey = keyof Dict['request']['errors'];
+type Field = 'machine' | 'company' | 'phone' | 'email';
 
 interface PhotoItem {
   file: File;
@@ -19,7 +21,13 @@ interface PhotoItem {
 }
 
 const MAX_PHOTOS = 5;
-const MAX_SIZE = 8 * 1024 * 1024;
+/** Largest file we try to read (photos are shrunk before sending) */
+const MAX_INPUT = 40 * 1024 * 1024;
+/** Same limits as the backend: the host refuses uploads over 4.5 MB */
+const MAX_SIZE = 4 * 1024 * 1024;
+const MAX_TOTAL = 4 * 1024 * 1024;
+/** Backend field name -> form field */
+const SERVER_FIELDS: Record<string, Field> = { machineCategory: 'machine', company: 'company', phone: 'phone', email: 'email' };
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RX = /^\+?[0-9 ().-]{8,25}$/;
@@ -67,6 +75,10 @@ export class RequestPage implements OnDestroy {
   };
   protected readonly photos = signal<PhotoItem[]>([]);
   protected readonly photoError = signal<ErrorKey | null>(null);
+  /** Photos being shrunk before they are added */
+  protected readonly processing = signal(false);
+  /** Values the server refused (the error disappears as soon as the field is changed) */
+  private readonly rejected = signal<Partial<Record<Field, string>>>({});
   protected readonly dragging = signal(false);
   protected readonly touched = signal(false);
   protected readonly sending = signal(false);
@@ -76,15 +88,23 @@ export class RequestPage implements OnDestroy {
   protected readonly copied = signal(false);
 
   protected readonly errors = computed(() => {
-    const e: Partial<Record<'machine' | 'company' | 'phone' | 'email', ErrorKey>> = {};
-    if (!this.f.machineCategory()) e.machine = 'machine';
-    if (this.f.company().trim().length < 2) e.company = 'company';
-    if (!PHONE_RX.test(this.f.phone().trim())) e.phone = 'phone';
-    if (!EMAIL_RX.test(this.f.email().trim())) e.email = 'email';
+    const e: Partial<Record<Field, ErrorKey>> = {};
+    const value: Record<Field, string> = {
+      machine: this.f.machineCategory(),
+      company: this.f.company().trim(),
+      phone: this.f.phone().trim(),
+      email: this.f.email().trim(),
+    };
+    if (!value.machine) e.machine = 'machine';
+    if (value.company.length < 2) e.company = 'company';
+    if (!PHONE_RX.test(value.phone)) e.phone = 'phone';
+    if (!EMAIL_RX.test(value.email)) e.email = 'email';
+    const rejected = this.rejected();
+    for (const k of Object.keys(rejected) as Field[]) if (rejected[k] === value[k]) e[k] ??= k;
     return e;
   });
 
-  private readonly stepFields: ('machine' | 'company' | 'phone' | 'email')[][] = [['machine'], [], ['company', 'phone', 'email']];
+  private readonly stepFields: Field[][] = [['machine'], [], ['company', 'phone', 'email']];
 
   constructor() {
     effect(() => {
@@ -102,7 +122,7 @@ export class RequestPage implements OnDestroy {
     return this.stepFields[i].every((k) => !e[k]);
   }
 
-  protected showError(field: 'machine' | 'company' | 'phone' | 'email'): ErrorKey | null {
+  protected showError(field: Field): ErrorKey | null {
     return this.touched() ? (this.errors()[field] ?? null) : null;
   }
 
@@ -130,26 +150,42 @@ export class RequestPage implements OnDestroy {
   }
 
   // ---------- Photos ----------
-  protected addFiles(list: FileList | null): void {
-    if (!list) return;
+  /** Adds photos after making them lighter (resized JPEG), so several phone photos fit in one upload. */
+  protected async addFiles(list: FileList | null): Promise<void> {
+    if (!list?.length || this.processing()) return;
+    const files = Array.from(list);
     this.photoError.set(null);
-    const current = [...this.photos()];
-    for (const file of Array.from(list)) {
-      if (current.length >= MAX_PHOTOS) {
-        this.photoError.set('photoCount');
-        break;
+    this.processing.set(true);
+    try {
+      const current = [...this.photos()];
+      for (const file of files) {
+        if (current.length >= MAX_PHOTOS) {
+          this.photoError.set('photoCount');
+          break;
+        }
+        if (!PHOTO_TYPES.includes(file.type)) {
+          this.photoError.set('photoType');
+          continue;
+        }
+        if (file.size > MAX_INPUT) {
+          this.photoError.set('photoSize');
+          continue;
+        }
+        const small = await shrinkPhoto(file);
+        if (small.size > MAX_SIZE) {
+          this.photoError.set('photoSize');
+          continue;
+        }
+        if (current.reduce((sum, p) => sum + p.file.size, 0) + small.size > MAX_TOTAL) {
+          this.photoError.set('tooLarge');
+          break;
+        }
+        current.push({ file: small, url: URL.createObjectURL(small) });
       }
-      if (!PHOTO_TYPES.includes(file.type)) {
-        this.photoError.set('photoType');
-        continue;
-      }
-      if (file.size > MAX_SIZE) {
-        this.photoError.set('photoSize');
-        continue;
-      }
-      current.push({ file, url: URL.createObjectURL(file) });
+      this.photos.set(current);
+    } finally {
+      this.processing.set(false);
     }
-    this.photos.set(current);
   }
 
   protected removePhoto(i: number): void {
@@ -168,6 +204,7 @@ export class RequestPage implements OnDestroy {
 
   // ---------- Submit ----------
   protected submit(): void {
+    if (this.sending() || this.processing()) return;
     this.touched.set(true);
     const firstInvalid = [0, 1, 2].find((s) => !this.stepValid(s));
     if (firstInvalid !== undefined) {
@@ -194,7 +231,28 @@ export class RequestPage implements OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         this.sending.set(false);
-        this.serverError.set(err.status === 429 ? 'rate' : 'server');
+        const fields = err.status === 400 ? Object.keys(err.error?.fields ?? {}) : [];
+        const known = fields.map((k) => SERVER_FIELDS[k]).filter(Boolean);
+        if (known.length) {
+          // Show the refused fields like the form's own errors and go back to the first step that has one
+          const values: Record<Field, string> = {
+            machine: this.f.machineCategory(),
+            company: this.f.company().trim(),
+            phone: this.f.phone().trim(),
+            email: this.f.email().trim(),
+          };
+          this.rejected.set(Object.fromEntries(known.map((k) => [k, values[k]])));
+          this.touched.set(true);
+          this.step.set([0, 1, 2].find((s) => !this.stepValid(s)) ?? 2);
+          this.focusFirstError();
+        }
+        this.serverError.set(
+          known.length || err.status === 400 ? 'invalid'
+          : err.status === 429 ? 'rate'
+          : err.status === 413 ? 'tooLarge'
+          : err.status === 0 ? 'offline'
+          : 'server',
+        );
       },
     });
   }

@@ -364,6 +364,10 @@ legend {
   background: var(--accent-soft);
 }
 
+.drop.busy {
+  cursor: progress;
+}
+
 .thumbs {
   display: flex;
   flex-wrap: wrap;

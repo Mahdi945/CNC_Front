@@ -24,7 +24,7 @@
           </div>
           <p class="muted small">{{ t().request.success.email }}</p>
           <div class="success-actions">
-            <a class="btn btn--primary" [routerLink]="i18n.link('suivi')" [queryParams]="{ code: code, contact: f.email() }">
+            <a class="btn btn--primary" [routerLink]="i18n.link('suivi')" [queryParams]="{ code: code }" [state]="{ contact: f.email() }">
               <app-icon name="search" />{{ t().request.success.track }}
             </a>
             <button type="button" class="btn" (click)="reset()"><app-icon name="refresh" />{{ t().request.success.again }}</button>
@@ -127,10 +127,10 @@
 
                 <div class="field">
                   <span class="label">{{ t().request.photos }}</span>
-                  <label class="drop" [class.dragging]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
-                    <input type="file" accept="image/*" multiple (change)="addFiles($any($event.target).files); $any($event.target).value = ''" />
-                    <app-icon name="camera" />
-                    <strong>{{ t().request.addPhotos }}</strong>
+                  <label class="drop" [class.dragging]="dragging()" [class.busy]="processing()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+                    <input type="file" accept="image/*" multiple [disabled]="processing()" (change)="addFiles($any($event.target).files); $any($event.target).value = ''" />
+                    <app-icon [name]="processing() ? 'loader' : 'camera'" [class.spin]="processing()" />
+                    <strong aria-live="polite">{{ processing() ? t().request.preparingPhotos : t().request.addPhotos }}</strong>
                     <small class="muted">{{ t().request.photosHint }}</small>
                   </label>
                   @if (photoError(); as e) {
@@ -214,7 +214,7 @@
             @if (step() < 2) {
               <button type="submit" class="btn btn--primary">{{ t().request.next }}<app-icon name="arrow-right" class="flip-rtl" /></button>
             } @else {
-              <button type="submit" class="btn btn--primary btn--lg send" [disabled]="sending()">
+              <button type="submit" class="btn btn--primary btn--lg send" [disabled]="sending() || processing()">
                 @if (sending()) {
                   <app-icon name="loader" class="spin" />{{ t().request.sending }}
                   <span class="bar" [style.transform]="'scaleX(' + progress() + ')'"></span>

@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -62,6 +62,19 @@ export interface Filters {
 
 const TOKEN_KEY = 'cnc-admin-token';
 
+/** Result of the e-mail to the customer after an update (see the backend's PATCH /api/admin/requests/:id) */
+export type Notification = 'none' | 'sent' | 'disabled' | 'failed';
+
+/** True when the token's expiry date (exp, in seconds) has passed, or when it cannot be read. */
+function tokenExpired(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 /** Admin login (token kept in this browser) and calls to the protected API. */
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -72,7 +85,12 @@ export class AdminService {
 
   private readonly token = signal<string | null>(this.browser ? localStorage.getItem(TOKEN_KEY) : null);
   readonly email = signal<string | null>(this.browser ? localStorage.getItem(`${TOKEN_KEY}-email`) : null);
-  readonly loggedIn = computed(() => !!this.token());
+
+  /** Logged in with a token that has not expired yet (checked on every navigation, not cached). */
+  loggedIn(): boolean {
+    const token = this.token();
+    return !!token && !tokenExpired(token);
+  }
 
   getToken(): string | null {
     return this.token();
@@ -95,6 +113,7 @@ export class AdminService {
       localStorage.removeItem(`${TOKEN_KEY}-email`);
     }
     this.token.set(null);
+    this.email.set(null);
     if (redirect) this.router.navigate(['/admin/login']);
   }
 
@@ -115,8 +134,8 @@ export class AdminService {
   update(
     id: string,
     body: { status?: RequestStatus; scheduledAt?: string | null; note?: string; adminNotes?: string; notifyCustomer?: boolean },
-  ): Observable<AdminRequest> {
-    return this.http.patch<AdminRequest>(`${this.base}/admin/requests/${id}`, body);
+  ): Observable<AdminRequest & { notification: Notification }> {
+    return this.http.patch<AdminRequest & { notification: Notification }>(`${this.base}/admin/requests/${id}`, body);
   }
 
   remove(id: string): Observable<void> {

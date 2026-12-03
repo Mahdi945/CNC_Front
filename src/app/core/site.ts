@@ -33,6 +33,9 @@ export const DEFAULT_LANG: Lang = 'fr';
 
 export const isLang = (value: unknown): value is Lang => LANGS.includes(value as Lang);
 
+/** Each language's name in that language (language menu); kept here so the menu needs no dictionary download */
+export const LANG_NAMES: Record<Lang, string> = { fr: 'Français', ar: 'العربية', en: 'English' };
+
 /** Public pages: route path (after /:lang) and the key of their SEO texts. Also used for the sitemap. */
 export const PAGES = [
   { path: '', key: 'home' },

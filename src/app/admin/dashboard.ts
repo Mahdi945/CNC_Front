@@ -27,6 +27,11 @@ export class Dashboard {
   protected readonly page = signal<Page<AdminRequest> | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
+  protected readonly exportError = signal(false);
+  protected readonly exporting = signal(false);
+  /** Number of the latest list request: answers to older ones (slow network, fast typing) are ignored */
+  private listSeq = 0;
+  private statsSeq = 0;
   protected readonly filters = signal<Filters>({ status: 'open', page: 1 });
   protected readonly hover = signal<number | null>(null);
   protected readonly today = new Date().toLocaleDateString('fr-TN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -70,14 +75,21 @@ export class Dashboard {
 
   protected load(silent = false): void {
     if (!silent) this.loading.set(true);
-    this.admin.stats().subscribe({ next: (s) => this.stats.set(s), error: () => this.error.set(true) });
+    const statsSeq = ++this.statsSeq;
+    this.admin.stats().subscribe({
+      next: (s) => statsSeq === this.statsSeq && this.stats.set(s),
+      error: () => statsSeq === this.statsSeq && this.error.set(true),
+    });
+    const listSeq = ++this.listSeq;
     this.admin.list(this.filters()).subscribe({
       next: (p) => {
+        if (listSeq !== this.listSeq) return;
         this.page.set(p);
         this.loading.set(false);
         this.error.set(false);
       },
       error: () => {
+        if (listSeq !== this.listSeq) return;
         this.loading.set(false);
         this.error.set(true);
       },
@@ -100,11 +112,22 @@ export class Dashboard {
   }
 
   protected exportCsv(): void {
-    this.admin.exportCsv(this.filters()).subscribe((blob) => {
-      const url = URL.createObjectURL(blob);
-      const a = Object.assign(document.createElement('a'), { href: url, download: `demandes-${new Date().toISOString().slice(0, 10)}.csv` });
-      a.click();
-      URL.revokeObjectURL(url);
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    this.exportError.set(false);
+    this.admin.exportCsv(this.filters()).subscribe({
+      next: (blob) => {
+        this.exporting.set(false);
+        const url = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement('a'), { href: url, download: `demandes-${new Date().toISOString().slice(0, 10)}.csv` });
+        a.click();
+        // Revoked a little later: some browsers start the download asynchronously
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.exportError.set(true);
+      },
     });
   }
 

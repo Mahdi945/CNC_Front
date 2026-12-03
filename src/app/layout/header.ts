@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, PLATFORM_ID, afterNextRender, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, DestroyRef, PLATFORM_ID, afterNextRender, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { I18n } from '../core/i18n/i18n.service';
 import { ThemeService } from '../core/theme.service';
-import { Lang, SITE } from '../core/site';
+import { LANG_NAMES, Lang, SITE } from '../core/site';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
 
@@ -25,6 +25,7 @@ export class Header {
   protected readonly theme = inject(ThemeService);
   protected readonly t = this.i18n.t;
   protected readonly site = SITE;
+  protected readonly langNames = LANG_NAMES;
   protected readonly scrolled = signal(false);
   protected readonly menuOpen = signal(false);
   protected readonly langOpen = signal(false);
@@ -42,9 +43,11 @@ export class Header {
     const doc = inject(DOCUMENT);
     const browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-    inject(Router)
+    const destroyRef = inject(DestroyRef);
+    const sub = inject(Router)
       .events.pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.closeAll());
+    destroyRef.onDestroy(() => sub.unsubscribe());
 
     // Lock page scroll while the mobile menu is open
     effect(() => {
@@ -63,6 +66,11 @@ export class Header {
       };
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
+      destroyRef.onDestroy(() => {
+        removeEventListener('scroll', onScroll);
+        cancelAnimationFrame(frame);
+        doc.body.style.overflow = '';
+      });
     });
   }
 

@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build && node scripts/generate-sitemap.mjs",
+    "build": "ng build && node scripts/postbuild.mjs",
     "preview": "npx -y serve dist/cnc-service/browser -l 4000",
     "watch": "ng build --watch --configuration development"
   },

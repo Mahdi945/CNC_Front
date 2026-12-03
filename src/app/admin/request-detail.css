@@ -242,6 +242,39 @@ dd a {
   font-size: 0.9rem;
 }
 
+.saved.warn,
+.err {
+  color: var(--danger);
+}
+
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ph--msg {
+  gap: 6px;
+  padding: 10px;
+  color: var(--muted);
+  text-align: center;
+  font: inherit;
+  --icon-size: 26px;
+}
+
+.ph--msg small {
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+button.ph--msg:hover {
+  color: var(--accent);
+}
+
 .small {
   font-size: 0.8rem;
   font-family: var(--font-body);

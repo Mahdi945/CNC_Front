@@ -32,7 +32,8 @@ export class Api {
     });
   }
 
+  /** POST so the customer's e-mail or phone never appears in URLs or server logs. */
   track(code: string, contact: string): Observable<PublicRequest> {
-    return this.http.get<PublicRequest>(`${this.base}/api/requests/track`, { params: { code, contact } });
+    return this.http.post<PublicRequest>(`${this.base}/api/requests/track`, { code, contact });
   }
 }

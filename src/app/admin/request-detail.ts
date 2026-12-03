@@ -2,14 +2,28 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '../shared/icon';
 import { RequestStatus } from '../core/api.service';
-import { AdminRequest, AdminService } from './admin.service';
+import { AdminRequest, AdminService, Notification } from './admin.service';
 import { LANG_LABEL, STATUS, STATUSES, URGENCY, fmtDate, machineLabel, typeLabel } from './admin-labels';
+
+/** Browsers (except Safari) cannot display HEIC photos: those are offered as a download instead. */
+const VIEWABLE = ['image/jpeg', 'image/png', 'image/webp'];
+
+/** What the admin sees after saving, depending on what happened to the e-mail to the customer. */
+const SAVED_MESSAGE: Record<Notification, { text: string; ok: boolean }> = {
+  sent: { text: 'Enregistré — le client a été prévenu par e-mail.', ok: true },
+  none: { text: 'Enregistré.', ok: true },
+  disabled: { text: 'Enregistré, mais le client n’a PAS été prévenu : les e-mails ne sont pas configurés sur le serveur.', ok: false },
+  failed: { text: 'Enregistré, mais l’e-mail au client n’a pas pu partir. Prévenez-le par téléphone ou WhatsApp.', ok: false },
+};
+
+type PhotoState = { url: string | null; failed: boolean; viewable: boolean };
 
 @Component({
   selector: 'app-request-detail',
   imports: [RouterLink, Icon],
   templateUrl: './request-detail.html',
   styleUrls: ['./admin-shell.css', './request-detail.css'],
+  host: { '(document:keydown)': 'onKey($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestDetail {
@@ -28,8 +42,13 @@ export class RequestDetail {
 
   protected readonly req = signal<AdminRequest | null>(null);
   protected readonly notFound = signal(false);
-  protected readonly photoUrls = signal<string[]>([]);
+  protected readonly photos = signal<PhotoState[]>([]);
   protected readonly zoom = signal<number | null>(null);
+  /** Indexes of the photos that can be shown in the zoom view */
+  private readonly zoomable = computed(() =>
+    this.photos().flatMap((p, i) => (p.url && p.viewable ? [i] : [])),
+  );
+  protected readonly zoomCount = computed(() => this.zoomable().length);
 
   // Status update form
   protected readonly newStatus = signal<RequestStatus>('new');
@@ -37,10 +56,11 @@ export class RequestDetail {
   protected readonly note = signal('');
   protected readonly notify = signal(true);
   protected readonly saving = signal(false);
-  protected readonly saved = signal('');
+  protected readonly saved = signal<{ text: string; ok: boolean } | null>(null);
   // Private notes
   protected readonly notes = signal('');
-  protected readonly notesSaved = signal(true);
+  protected readonly notesState = signal<'saved' | 'dirty' | 'saving' | 'error'>('saved');
+  protected readonly actionError = signal('');
 
   protected readonly digits = computed(() => {
     const d = (this.req()?.phone ?? '').replace(/\D/g, '');
@@ -54,88 +74,147 @@ export class RequestDetail {
     const r = this.req();
     return r ? `mailto:${r.email}?subject=${encodeURIComponent(`Votre demande ${r.trackingCode}`)}` : '';
   });
+  protected readonly dateChanged = computed(() => {
+    const r = this.req();
+    return !!r && this.scheduledAt() !== this.toLocalInput(r.scheduledAt);
+  });
   protected readonly changed = computed(() => {
     const r = this.req();
-    return !!r && (this.newStatus() !== r.status || !!this.note().trim() || this.scheduledAt() !== this.toLocalInput(r.scheduledAt));
+    return !!r && (this.newStatus() !== r.status || !!this.note().trim() || this.dateChanged());
   });
+
+  private savedTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     effect(() => this.load(this.id()));
-    inject(DestroyRef).onDestroy(() => this.photoUrls().forEach((u) => URL.revokeObjectURL(u)));
+    inject(DestroyRef).onDestroy(() => {
+      this.revokePhotos();
+      clearTimeout(this.savedTimer);
+    });
   }
 
   private load(id: string): void {
     this.admin.get(id).subscribe({
       next: (r) => {
         this.setReq(r);
+        this.notes.set(r.adminNotes);
+        this.notesState.set('saved');
         this.loadPhotos(r);
       },
       error: () => this.notFound.set(true),
     });
   }
 
+  /** Shows the request as the server returned it. The private notes field is left alone: it may hold unsaved text. */
   private setReq(r: AdminRequest): void {
     this.req.set(r);
     this.newStatus.set(r.status);
     this.scheduledAt.set(this.toLocalInput(r.scheduledAt));
-    this.notes.set(r.adminNotes);
-    this.notesSaved.set(true);
     this.note.set('');
   }
 
+  private revokePhotos(): void {
+    this.photos().forEach((p) => p.url && URL.revokeObjectURL(p.url));
+  }
+
   private loadPhotos(r: AdminRequest): void {
-    this.photoUrls().forEach((u) => URL.revokeObjectURL(u));
-    this.photoUrls.set([]);
+    this.revokePhotos();
+    this.photos.set(r.photos.map((p) => ({ url: null, failed: false, viewable: VIEWABLE.includes(p.contentType) })));
     r.photos.forEach((p, i) =>
-      this.admin.photo(p.fileId).subscribe((blob) => {
-        const urls = [...this.photoUrls()];
-        urls[i] = URL.createObjectURL(blob);
-        this.photoUrls.set(urls);
+      this.admin.photo(p.fileId).subscribe({
+        next: (blob) => this.photos.update((list) => list.map((x, j) => (j === i ? { ...x, url: URL.createObjectURL(blob) } : x))),
+        error: () => this.photos.update((list) => list.map((x, j) => (j === i ? { ...x, failed: true } : x))),
       }),
     );
   }
 
   protected save(): void {
     const r = this.req();
-    if (!r) return;
+    if (!r || this.saving()) return;
     this.saving.set(true);
-    const scheduled = this.scheduledAt() ? new Date(this.scheduledAt()).toISOString() : null;
+    this.saved.set(null);
+    const when = this.scheduledAt() ? new Date(this.scheduledAt()) : null;
     this.admin
       .update(r._id, {
         status: this.newStatus(),
-        scheduledAt: this.newStatus() === 'scheduled' || scheduled ? scheduled : undefined,
+        // Sent only when it changed: a new date, or null when the field was emptied
+        scheduledAt: this.dateChanged() ? (when && !isNaN(when.getTime()) ? when.toISOString() : null) : undefined,
         note: this.note().trim() || undefined,
         notifyCustomer: this.notify(),
       })
       .subscribe({
-        next: (updated) => {
+        next: ({ notification, ...updated }) => {
           this.setReq(updated);
           this.saving.set(false);
-          this.saved.set(this.notify() ? 'Enregistré — le client a été prévenu par e-mail.' : 'Enregistré.');
-          setTimeout(() => this.saved.set(''), 4000);
+          this.showSaved(SAVED_MESSAGE[notification] ?? SAVED_MESSAGE.none);
         },
         error: () => {
           this.saving.set(false);
-          this.saved.set('Erreur : la modification n’a pas été enregistrée.');
+          this.showSaved({ text: 'Erreur : la modification n’a pas été enregistrée. Réessayez.', ok: false });
         },
       });
   }
 
+  private showSaved(message: { text: string; ok: boolean }): void {
+    clearTimeout(this.savedTimer);
+    this.saved.set(message);
+    // Good news fades away; problems stay on screen until the next save
+    if (message.ok) this.savedTimer = setTimeout(() => this.saved.set(null), 5000);
+  }
+
+  protected editNotes(value: string): void {
+    this.notes.set(value);
+    this.notesState.set('dirty');
+  }
+
   protected saveNotes(): void {
     const r = this.req();
-    if (!r || this.notesSaved()) return;
-    this.admin.update(r._id, { adminNotes: this.notes() }).subscribe(() => this.notesSaved.set(true));
+    const state = this.notesState();
+    if (!r || state === 'saved' || state === 'saving') return;
+    const sent = this.notes();
+    this.notesState.set('saving');
+    this.admin.update(r._id, { adminNotes: sent }).subscribe({
+      // If the text changed while saving, it still needs saving
+      next: () => this.notesState.set(this.notes() === sent ? 'saved' : 'dirty'),
+      error: () => this.notesState.set('error'),
+    });
   }
 
   protected remove(): void {
     const r = this.req();
     if (!r || !confirm(`Supprimer définitivement la demande ${r.trackingCode} et ses photos ?`)) return;
-    this.admin.remove(r._id).subscribe(() => this.router.navigate(['/admin']));
+    this.actionError.set('');
+    this.admin.remove(r._id).subscribe({
+      next: () => this.router.navigate(['/admin']),
+      error: () => this.actionError.set('La suppression a échoué. Réessayez.'),
+    });
+  }
+
+  /** Downloads a photo the browser cannot display (HEIC) */
+  protected download(i: number): void {
+    const r = this.req();
+    const url = this.photos()[i]?.url;
+    if (!r || !url) return;
+    Object.assign(document.createElement('a'), { href: url, download: r.photos[i].filename }).click();
+  }
+
+  protected openZoom(i: number): void {
+    if (this.photos()[i]?.viewable && this.photos()[i]?.url) this.zoom.set(i);
   }
 
   protected zoomStep(step: number): void {
-    const n = this.photoUrls().length;
-    this.zoom.update((z) => (z === null ? null : (z + step + n) % n));
+    const list = this.zoomable();
+    const z = this.zoom();
+    if (z === null || !list.length) return;
+    const pos = list.indexOf(z);
+    this.zoom.set(list[(pos + step + list.length) % list.length]);
+  }
+
+  protected onKey(e: KeyboardEvent): void {
+    if (this.zoom() === null) return;
+    if (e.key === 'Escape') this.zoom.set(null);
+    else if (e.key === 'ArrowRight') this.zoomStep(1);
+    else if (e.key === 'ArrowLeft') this.zoomStep(-1);
   }
 
   /** ISO date -> value for <input type="datetime-local"> in local time */

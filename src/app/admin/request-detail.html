@@ -43,9 +43,17 @@
           <h2 class="panel-title">Photos <span class="muted">{{ r.photos.length }}</span></h2>
           <div class="photos">
             @for (p of r.photos; track p.fileId; let i = $index) {
-              <button type="button" class="ph" (click)="zoom.set(i)" [disabled]="!photoUrls()[i]">
-                @if (photoUrls()[i]) { <img [src]="photoUrls()[i]" [alt]="p.filename" /> } @else { <app-icon name="loader" class="spin" /> }
-              </button>
+              @let ph = photos()[i];
+              @if (ph?.failed) {
+                <div class="ph ph--msg" role="img" [attr.aria-label]="'Photo introuvable : ' + p.filename"><app-icon name="alert" /><small>Photo introuvable</small></div>
+              } @else if (ph?.url && !ph.viewable) {
+                <!-- HEIC (iPhone): browsers other than Safari cannot show it, so it is offered as a download -->
+                <button type="button" class="ph ph--msg" (click)="download(i)" [title]="p.filename"><app-icon name="download" /><small>Photo iPhone (HEIC) — télécharger</small></button>
+              } @else {
+                <button type="button" class="ph" (click)="openZoom(i)" [disabled]="!ph?.url">
+                  @if (ph?.url) { <img [src]="ph!.url" [alt]="p.filename" /> } @else { <app-icon name="loader" class="spin" /> }
+                </button>
+              }
             }
           </div>
         </section>
@@ -77,10 +85,11 @@
             </button>
           }
         </div>
-        @if (newStatus() === 'scheduled' || scheduledAt()) {
+        @if (newStatus() === 'scheduled' || r.scheduledAt || scheduledAt()) {
           <div class="field">
             <label for="when">Date et heure de l’intervention</label>
             <input id="when" class="input" type="datetime-local" [value]="scheduledAt()" (input)="scheduledAt.set(v($event))" />
+            @if (r.scheduledAt && !scheduledAt()) { <small class="muted">La date prévue sera effacée.</small> }
           </div>
         }
         <div class="field">
@@ -94,7 +103,7 @@
         <button class="btn btn--primary btn--block" type="button" (click)="save()" [disabled]="saving() || !changed()">
           <app-icon [name]="saving() ? 'loader' : 'check'" [class.spin]="saving()" />Enregistrer
         </button>
-        @if (saved()) { <p class="saved" role="status">{{ saved() }}</p> }
+        @if (saved(); as m) { <p class="saved" [class.warn]="!m.ok" [attr.role]="m.ok ? 'status' : 'alert'">{{ m.text }}</p> }
       </section>
 
       <!-- Customer -->
@@ -112,20 +121,30 @@
 
       <!-- Private notes -->
       <section class="panel">
-        <h2 class="panel-title">Notes privées <span class="muted small">{{ notesSaved() ? 'enregistrées' : 'non enregistrées…' }}</span></h2>
+        <h2 class="panel-title">Notes privées
+          <span class="small" [class.muted]="notesState() !== 'error'" [class.err]="notesState() === 'error'" aria-live="polite">
+            @switch (notesState()) {
+              @case ('saved') { enregistrées }
+              @case ('dirty') { non enregistrées… }
+              @case ('saving') { enregistrement… }
+              @case ('error') { échec de l’enregistrement — <button type="button" class="linkish" (click)="saveNotes()">réessayer</button> }
+            }
+          </span>
+        </h2>
         <textarea class="input" rows="5" placeholder="Pièces commandées, devis, observations… (visible uniquement par vous)"
-          [value]="notes()" (input)="notes.set(v($event)); notesSaved.set(false)" (blur)="saveNotes()"></textarea>
+          [value]="notes()" (input)="editNotes(v($event))" (blur)="saveNotes()"></textarea>
       </section>
 
       <button class="btn btn--ghost danger" type="button" (click)="remove()"><app-icon name="trash" />Supprimer la demande</button>
+      @if (actionError()) { <p class="saved warn" role="alert">{{ actionError() }}</p> }
     </div>
   </div>
 
   @if (zoom() !== null) {
-    <div class="zoom" (click)="zoom.set(null)" (keydown.escape)="zoom.set(null)" tabindex="-1">
-      <img [src]="photoUrls()[zoom()!]" alt="" (click)="$event.stopPropagation()" />
+    <div class="zoom" (click)="zoom.set(null)" role="dialog" aria-modal="true" aria-label="Photo">
+      <img [src]="photos()[zoom()!]?.url" alt="" (click)="$event.stopPropagation()" />
       <button class="icon-btn z-close" type="button" (click)="zoom.set(null)" aria-label="Fermer"><app-icon name="x" /></button>
-      @if (photoUrls().length > 1) {
+      @if (zoomCount() > 1) {
         <button class="icon-btn z-prev" type="button" (click)="$event.stopPropagation(); zoomStep(-1)" aria-label="Précédente"><app-icon name="chevron-left" /></button>
         <button class="icon-btn z-next" type="button" (click)="$event.stopPropagation(); zoomStep(1)" aria-label="Suivante"><app-icon name="chevron-right" /></button>
       }
