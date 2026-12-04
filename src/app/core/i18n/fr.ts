@@ -217,7 +217,7 @@ export const fr = {
 
   brands: {
     eyebrow: 'Commandes numériques',
-    title: 'Les commandes CNC que nous maîtrisons',
+    title: 'Parmi les commandes numériques que nous maîtrisons',
     lead: 'Paramètres, alarmes, sauvegardes et transfert de programmes sur les principales marques du marché.',
     note: 'Noms cités à titre indicatif : marques déposées de leurs propriétaires respectifs, sans affiliation.',
     other: 'Une autre commande ? Dites-nous laquelle dans votre demande.',

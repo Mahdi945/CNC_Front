@@ -217,7 +217,7 @@ export const en: Dict = {
 
   brands: {
     eyebrow: 'CNC controls',
-    title: 'The CNC controls we master',
+    title: 'Some of the CNC controls we master',
     lead: 'Parameters, alarms, backups and program transfer on the main brands on the market.',
     note: 'Names given for information only: registered trademarks of their respective owners, no affiliation.',
     other: 'Another control? Tell us which one in your request.',
